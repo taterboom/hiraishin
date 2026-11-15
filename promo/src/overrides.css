@@ -1,0 +1,12 @@
+/* The product's stylesheet animates with the wall clock (transitions, an infinite roll). A film
+   is rendered one frame at a time, so those are switched off here and driven by frame instead. */
+.sector, .slot { transition: none !important; }
+/* Pinned, not playing: paused with a negative delay computed from the frame (HARD_RULES §1). */
+.hub-mouse i { animation-play-state: paused !important; animation-delay: var(--cue-delay, 0s) !important; }
+/* Programmatic focus on Cancel would otherwise depend on the renderer's focus heuristics. */
+.confirmation-buttons button:focus-visible { outline: none !important; }
+/* The overlay is position: fixed; inside the film it is fixed to the page viewport box, which
+   carries a transform and so becomes the containing block. */
+.backdrop { position: absolute !important; }
+.wheel { position: absolute !important; }
+.confirmation-card { position: absolute !important; }
