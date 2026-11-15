@@ -46,8 +46,12 @@ export default {
   'options.overlay.gestureHoldMs': 'Hold {count} ms',
   'options.overlay.gestureFlick': 'flick to choose',
   'options.overlay.gestureRelease': 'release to run',
+  'options.overlay.circle': 'Draw a circle to open (one hand)',
+  'options.overlay.gestureCircle': 'Draw a circle and a half',
+  'options.overlay.gestureSlide': 'move to choose',
+  'options.overlay.gestureClick': 'click to run',
   'options.overlay.helpSummary': 'How to use and cancel',
-  'options.overlay.helpGesture': 'Holding the key alone does not open it; releasing with the pointer in the center does nothing. Right-click or Esc cancels; pressing another key or switching windows closes it. Closing tabs to the right asks for confirmation.',
+  'options.overlay.helpGesture': 'Holding the key alone does not open it; releasing with the pointer in the center does nothing. Right-click or Esc cancels; pressing another key or switching windows closes it. Closing tabs to the right asks for confirmation. Opened by a circle, the wheel stays put: click to run; clicking the center or outside it, right-clicking, pressing any key, or 5 seconds idle closes it. Circles drawn over an embedded frame do not open it.',
   'options.overlay.helpScope': 'Modifier keys such as Option / Alt also work inside text fields; letter and number trigger keys are disabled there. Requires site access; not available in the address bar or on Chrome’s internal pages.',
 
   'options.table.action': 'Action',

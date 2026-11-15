@@ -46,8 +46,12 @@ export default {
   'options.overlay.gestureHoldMs': '按住 {count} 毫秒',
   'options.overlay.gestureFlick': '甩动选择',
   'options.overlay.gestureRelease': '松开执行',
+  'options.overlay.circle': '画圈召出（单手）',
+  'options.overlay.gestureCircle': '画一圈半',
+  'options.overlay.gestureSlide': '滑动选择',
+  'options.overlay.gestureClick': '点击执行',
   'options.overlay.helpSummary': '使用说明与取消方式',
-  'options.overlay.helpGesture': '仅按住按键不会弹出；松手时指针在圆心则不执行。右键或 Esc 取消，按其他键或切换窗口会收起。关闭右侧标签页需再次确认。',
+  'options.overlay.helpGesture': '仅按住按键不会弹出；松手时指针在圆心则不执行。右键或 Esc 取消，按其他键或切换窗口会收起。关闭右侧标签页需再次确认。画圈召出时轮盘会停在原地：点击执行；点圆心或轮盘外、右键、按任意键或 5 秒不动则收起。指针在内嵌框架里时画圈无效。',
   'options.overlay.helpScope': '输入框内也可使用 Option / Alt 等修饰键甩动触发；字母、数字触发键在输入框内禁用。需要网站访问权限；地址栏与 Chrome 内部页面不适用。',
 
   'options.table.action': '动作',

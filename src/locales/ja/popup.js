@@ -31,6 +31,8 @@ export default {
   'popup.tasks.clear': '削除',
 
   'overlay.hint.release': '離して実行',
+
+  'overlay.hint.click': 'クリックで実行',
   'overlay.error.verify': 'タブを確認できませんでした。ホイールを開き直してください。',
   'overlay.error.verifyRetry': 'タブを確認できませんでした。もう一度お試しください。',
   'overlay.error.notClosed': 'タブは閉じられていません。ホイールを開き直してください。',

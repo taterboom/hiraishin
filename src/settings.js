@@ -43,7 +43,7 @@ const MINUS_BINDINGS = { 'history-back': 'Ctrl+Minus', 'history-forward': 'Ctrl+
  * @typedef {{ version: number, locale: string, returnAfterSend: boolean,
  *   defaultTargetId: string, pinnedActions: string[],
  *   webShortcuts: { bindings: Record<string, string>, disabledSites: string[] },
- *   overlay: { enabled: boolean, holdCode: string, holdMs: number, slots: (string | null)[] },
+ *   overlay: { enabled: boolean, holdCode: string, holdMs: number, circle: boolean, slots: (string | null)[] },
  *   targets: { enabled: Record<string, 'navigate' | 'fill' | 'send'>, custom: CustomTarget[] } }} Settings
  */
 
@@ -61,7 +61,9 @@ export function defaultSettings() {
     // optional delay before arming; the default is immediate, with movement revealing the wheel.
     // Slots are the sectors clockwise from twelve o'clock; an empty one draws a blank sector.
     // In editable elements, only modifier triggers may arm; character triggers stay disabled.
-    overlay: { enabled: true, holdCode: 'auto', holdMs: 0, slots: [...DEFAULT_SLOTS] },
+    // `circle` also summons it by drawing a circle with no key held, for one hand on the pointer;
+    // on by default, settings older than it included: the user chose that after trying it (spec R53).
+    overlay: { enabled: true, holdCode: 'auto', holdMs: 0, circle: true, slots: [...DEFAULT_SLOTS] },
     targets: { enabled: /** @type {Record<string, 'navigate' | 'fill' | 'send'>} */ (
       Object.fromEntries(BUILTIN_TARGETS.map(target => [target.id, target.capability]))), custom: [] },
   };
@@ -115,6 +117,7 @@ export function normalizeSettings(raw) {
   settings.webShortcuts.disabledSites = [...new Set(stringList(raw.webShortcuts?.disabledSites).map(site => site.toLowerCase()))];
   if (typeof raw.overlay?.enabled === 'boolean') settings.overlay.enabled = raw.overlay.enabled;
   if (isOverlayHoldCode(raw.overlay?.holdCode)) settings.overlay.holdCode = raw.overlay.holdCode;
+  if (typeof raw.overlay?.circle === 'boolean') settings.overlay.circle = raw.overlay.circle;
   if (Number.isFinite(raw.overlay?.holdMs)) settings.overlay.holdMs = Math.min(Math.max(Math.round(raw.overlay.holdMs), 0), 1500);
   // v2 shipped a letter (Z) as the only hold key; v3 hands that choice back to the platform.
   if (Number(raw.version) < 3 && raw.overlay?.holdCode === 'KeyZ') settings.overlay.holdCode = 'auto';

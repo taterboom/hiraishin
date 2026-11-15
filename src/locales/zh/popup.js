@@ -31,6 +31,8 @@ export default {
   'popup.tasks.clear': '清除',
 
   'overlay.hint.release': '松开执行',
+
+  'overlay.hint.click': '点击执行',
   'overlay.error.verify': '无法核对标签页，请重新打开轮盘。',
   'overlay.error.verifyRetry': '无法核对标签页，请重试。',
   'overlay.error.notClosed': '未执行关闭，请重新打开轮盘。',

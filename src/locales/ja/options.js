@@ -46,8 +46,12 @@ export default {
   'options.overlay.gestureHoldMs': '{count} ミリ秒押したまま',
   'options.overlay.gestureFlick': '振って選ぶ',
   'options.overlay.gestureRelease': '離して実行',
+  'options.overlay.circle': '円を描いて表示（片手）',
+  'options.overlay.gestureCircle': '円を 1 周半描く',
+  'options.overlay.gestureSlide': '動かして選ぶ',
+  'options.overlay.gestureClick': 'クリックで実行',
   'options.overlay.helpSummary': '使い方とキャンセル方法',
-  'options.overlay.helpGesture': 'キーを押すだけでは表示されません。離したときにポインターが中心にあれば何も実行しません。右クリックまたは Esc でキャンセルし、他のキーを押すかウィンドウを切り替えると閉じます。右側のタブを閉じる操作は再確認が必要です。',
+  'options.overlay.helpGesture': 'キーを押すだけでは表示されません。離したときにポインターが中心にあれば何も実行しません。右クリックまたは Esc でキャンセルし、他のキーを押すかウィンドウを切り替えると閉じます。右側のタブを閉じる操作は再確認が必要です。円で表示したホイールはその場に留まります。クリックで実行し、中心や外側のクリック、右クリック、任意のキー、5 秒の放置で閉じます。埋め込みフレームの上では円を描いても表示されません。',
   'options.overlay.helpScope': '入力欄でも Option / Alt などの修飾キーで振って呼び出せます。文字・数字のトリガーキーは入力欄では無効です。サイトへのアクセスが必要で、アドレスバーと Chrome の内部ページでは使えません。',
 
   'options.table.action': '操作',

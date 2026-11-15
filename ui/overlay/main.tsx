@@ -1,12 +1,14 @@
 // Hold the configured key (Option on macOS, Alt elsewhere) while flicking. Release (or left-click)
-// runs the selected action; destructive actions require confirmation. A closed shadow root keeps
-// page styles and scripts out of the UI.
+// runs the selected action; destructive actions require confirmation. With one hand on the pointer,
+// drawing a circle summons the wheel too (spec R53): it then stays without a key held, and a click
+// runs or cancels. A closed shadow root keeps page styles and scripts out of the UI.
 import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { HINT_DELAY, WHEEL_SIZE, Wheel, sectorAt } from './Wheel';
+import { HINT_DELAY, OUTER_RADIUS, WHEEL_SIZE, Wheel, sectorAt } from './Wheel';
 import { Confirmation, type CloseConfirmation } from './Confirmation';
 import { traceEnd, traceMove, traceOpen } from './trace';
 import { createStepper, scrollAmount } from '../../src/scroll-steps.js';
+import { createCircleDetector } from '../../src/circle.js';
 import { MODIFIER_KEYS, isHoldKey, otherModifierDown, resolveHoldCode } from '../../src/keys.js';
 import { LOCALE_TAGS, getLocale, setLocale, t } from '../../src/i18n.js';
 import { unavailableReason, type AvailabilityState } from '../shared/availability';
@@ -22,6 +24,10 @@ const HOST_ATTR = 'data-hiraishin-overlay';
 /** How far the mouse has to move, once the key has been held long enough, before the wheel shows.
  *  Small enough to feel immediate, large enough that a resting hand never trips it. */
 const FLICK_START = 6;
+/** A wheel summoned by drawing a circle has no key to release: a click this far past its rim
+ *  cancels rather than runs, and it closes by itself after this long without a move or scroll. */
+const LATCH_OUTSIDE = OUTER_RADIUS + 40;
+const LATCH_IDLE = 5000;
 const localeTag = () => LOCALE_TAGS[getLocale() as keyof typeof LOCALE_TAGS];
 const guard = globalThis as Record<string, unknown>;
 if (!guard.__hiraishinOverlay) {
@@ -41,6 +47,11 @@ if (!guard.__hiraishinOverlay) {
   let confirmation: CloseConfirmation | null = null;
   let gestureVersion = 0;
   let consumeClick = false;
+  /** Summoned by drawing a circle, not by a held key: nothing will be released, so a click runs. */
+  let latched = false;
+  let lastActivity = 0;
+  let idleTimer = 0;
+  const circles = createCircleDetector();
   /** Where the selected stepping action lands, in steps: minus is left or back, plus is right
    *  or forward, 0 stays put. Its target is selected in the tab strip as soon as the sector is;
    *  null while no stepping sector is selected. */
@@ -85,7 +96,7 @@ if (!guard.__hiraishinOverlay) {
   /** Covers the page from a relayed flick until the wheel opens, so the rest of the movement
    *  lands in this document instead of the frame it started over. */
   let catcher: HTMLElement | null = null;
-  let config = { enabled: false, extensionPages: false, holdCode: 'auto', holdMs: 0 };
+  let config = { enabled: false, extensionPages: false, holdCode: 'auto', holdMs: 0, circle: false };
   /** Extension pages (the settings page) load this same bundle from a <script> tag: no content
    *  script, no host permission, and a separate flag in the published config. Browser pages such
    *  as `chrome://extensions` stay out of reach — nothing may run there at all. */
@@ -132,7 +143,7 @@ if (!guard.__hiraishinOverlay) {
     flushSync(() => root!.render(
       confirmation ? <Confirmation state={confirmation} onCancel={hide} onConfirm={() => { void confirmClose(); }} />
       : <Wheel slots={state!.slots} activeIndex={activeIndex} position={position}
-        hint={t('overlay.hint.release')} rightCount={state!.rightCount} offset={scrolled ? offset : null}
+        hint={t(latched ? 'overlay.hint.click' : 'overlay.hint.release')} rightCount={state!.rightCount} offset={scrolled ? offset : null}
         scrollCue={cueWanted()}
         unavailable={action => unavailableReason(action, state!)}
         // Locked, a quick flick must not end in silence: show why straight away, not after a dwell.
@@ -156,10 +167,11 @@ if (!guard.__hiraishinOverlay) {
     const version = gestureVersion;
     const reply = await chrome.runtime.sendMessage({ type: 'overlay-state' }).catch(() => null);
     // A late state response must not reopen the wheel after release, Escape, or window blur.
-    if (!armed || version !== gestureVersion) return;
+    if (!armed || version !== gestureVersion) { if (latched) unlatch(); return; }
     if (!reply?.ok || !reply.state?.slots?.some((slot: ActionInfo | null) => slot)) {
       // Nothing to show: lift a relayed gesture's cover too, or it would swallow the page's clicks.
-      if (remote) hide();
+      // A circle has no key going up to end it, so it ends here.
+      if (remote || latched) hide();
       return;
     }
     state = reply.state;
@@ -167,6 +179,7 @@ if (!guard.__hiraishinOverlay) {
     place();
     ensureHost().style.display = 'block';
     open = true;
+    if (latched) { lastActivity = performance.now(); watchIdle(); }
     scheduleHint();
     render();
     if (__TRACE__) traceOpen(origin, { x: position.left, y: position.top }, pointer, state!.slots.length);
@@ -174,8 +187,35 @@ if (!guard.__hiraishinOverlay) {
     pick(pointer.x, pointer.y);
   }
 
+  /** A circle was drawn: open where it ended, and stay until a click, a key, or a while idle. */
+  function summon(x: number, y: number) {
+    latched = true;
+    armed = true;
+    origin.x = x;
+    origin.y = y;
+    opening = true;
+    void show().finally(() => { opening = false; });
+  }
+
+  /** One timer for the whole time open: moves only note the time, and the timer re-arms itself
+   *  for whatever is left, instead of being replaced on every move. */
+  function watchIdle() {
+    window.clearTimeout(idleTimer);
+    const left = LATCH_IDLE - (performance.now() - lastActivity);
+    if (left <= 0) { idleTimer = 0; hide(); return; }
+    idleTimer = window.setTimeout(watchIdle, left);
+  }
+
+  function unlatch() {
+    latched = false;
+    window.clearTimeout(idleTimer);
+    idleTimer = 0;
+    circles.reset();
+  }
+
   function hide() {
     if (__TRACE__) traceEnd('cancel', activeIndex);
+    unlatch();
     cancelArm();
     clearHint();
     open = false;
@@ -214,6 +254,7 @@ if (!guard.__hiraishinOverlay) {
     clearHint();
     // The card takes over from a relayed gesture: its key going up is no longer an ending.
     remote = null;
+    unlatch();
     if (catcher) catcher.style.display = 'none';
     open = false;
     activeIndex = null;
@@ -315,6 +356,7 @@ if (!guard.__hiraishinOverlay) {
     // Pinch-zoom arrives as a wheel event with ctrlKey; neither may reach the page. Held as the
     // trigger, Control sets ctrlKey on every scroll too, so then the flag says nothing.
     event.preventDefault();
+    if (latched) lastActivity = event.timeStamp;
     const pinch = event.ctrlKey && holdKey() !== 'Control';
     if (!event.isTrusted || pinch || activeIndex === null || !state) return;
     const action = state.slots[activeIndex];
@@ -389,10 +431,16 @@ if (!guard.__hiraishinOverlay) {
       }
     }
     if (open) {
+      if (latched) lastActivity = event.timeStamp;
       if (__TRACE__) traceMove(event.clientX, event.clientY);
       pick(event.clientX, event.clientY);
       return;
     }
+    // No key, no button, nothing under way: the pointer alone may be drawing the circle. A drag
+    // is the page's, so it starts the drawing over.
+    if (config.circle && armable() && event.isTrusted && !event.buttons && !armed && !opening && !remote && !confirmation) {
+      if (circles.feed(event.clientX, event.clientY, event.timeStamp)) { summon(event.clientX, event.clientY); return; }
+    } else circles.reset();
     // No earlier sample reached us (an insecure page has no pointerrawupdate): this event is the
     // first known point of the movement, so it becomes the origin rather than opening the wheel.
     if (armed && originPending) { resolveOrigin(event.clientX, event.clientY); return; }
@@ -411,6 +459,8 @@ if (!guard.__hiraishinOverlay) {
       if (!['Tab', 'Enter', ' '].includes(event.key)) event.stopPropagation();
       return;
     }
+    // A circle-summoned wheel is not a chord in progress: any key just puts it away.
+    if (latched) { hide(); return; }
     if (!armable() || !chrome.runtime?.id) return;
     const hold = holdKey();
     if (!isHoldKey(event, hold)) {
@@ -443,7 +493,7 @@ if (!guard.__hiraishinOverlay) {
     if (originPending) resolveOrigin(origin.x, origin.y);
   };
   document.addEventListener('keyup', event => {
-    if (!event.isTrusted || !isHoldKey(event, holdKey())) return;
+    if (!event.isTrusted || latched || !isHoldKey(event, holdKey())) return;
     cancelArm();
     if (confirmation) { event.preventDefault(); return; }
     if (!open) { if (remote) hide(); return; }
@@ -476,6 +526,9 @@ if (!guard.__hiraishinOverlay) {
     if (event.button === 2) hide();
     else if (event.button === 0) {
       consumeClick = true;
+      // Held by a key, a click anywhere runs: the flick decides, not the distance. A circle-summoned
+      // wheel waits for a deliberate click, so one well away from it is the user going elsewhere.
+      if (latched && Math.hypot(event.clientX - position.left, event.clientY - position.top) > LATCH_OUTSIDE) { hide(); return; }
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointerKnown = true;
@@ -538,7 +591,7 @@ if (!guard.__hiraishinOverlay) {
   const apply = (value: { overlay?: typeof config; locale?: string } | undefined) => {
     const next = { ...config, ...(value?.overlay ?? {}) };
     const enabledHere = ownPage ? next.extensionPages : next.enabled;
-    if (!enabledHere || next.holdCode !== config.holdCode || next.holdMs !== config.holdMs) hide();
+    if (!enabledHere || next.holdCode !== config.holdCode || next.holdMs !== config.holdMs || next.circle !== config.circle) hide();
     config = next;
     applyLocale(value?.locale);
   };

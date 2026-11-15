@@ -26,7 +26,7 @@ export interface Settings {
   pinnedActions: string[];
   webShortcuts: { bindings: Record<string, string>; disabledSites: string[] };
   targets: { enabled: Record<string, Capability>; custom: CustomTarget[] };
-  overlay: { enabled: boolean; holdCode: string; holdMs: number; slots: (string | null)[] };
+  overlay: { enabled: boolean; holdCode: string; holdMs: number; circle: boolean; slots: (string | null)[] };
 }
 export interface ShortcutStatus {
   platform: string; granted: boolean;

@@ -231,6 +231,15 @@ function ActionsSection({ view, label, onRecord, onClear, onGrant, onSaveDisable
               ? t('options.overlay.gestureHoldMs', { count: view.settings.overlay.holdMs }) : t('options.overlay.gestureHold')}
               <span aria-hidden="true"> → </span>{t('options.overlay.gestureFlick')}<span aria-hidden="true"> → </span>{t('options.overlay.gestureRelease')}</p>
           </div>
+          <div className="overlay-controls">
+            <label className="circle-field">
+              <input type="checkbox" checked={view.settings.overlay.circle}
+                onChange={event => { const on = event.target.checked; saveSettings(settings => { settings.overlay.circle = on; }); }} />
+              <span>{t('options.overlay.circle')}</span>
+            </label>
+            <p className="overlay-gesture">{t('options.overlay.gestureCircle')}
+              <span aria-hidden="true"> → </span>{t('options.overlay.gestureSlide')}<span aria-hidden="true"> → </span>{t('options.overlay.gestureClick')}</p>
+          </div>
           <details className="overlay-help">
             <summary>{t('options.overlay.helpSummary')}</summary>
             <p>{t('options.overlay.helpGesture')}</p>

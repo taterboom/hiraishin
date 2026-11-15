@@ -32,6 +32,8 @@ export default {
   'popup.tasks.clear': 'Clear',
 
   'overlay.hint.release': 'Release to run',
+
+  'overlay.hint.click': 'Click to run',
   'overlay.error.verify': "Couldn't check the tabs. Reopen the wheel.",
   'overlay.error.verifyRetry': "Couldn't check the tabs. Please try again.",
   'overlay.error.notClosed': 'Tabs were not closed. Reopen the wheel.',

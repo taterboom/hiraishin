@@ -76,6 +76,13 @@ test('the overlay hold key accepts a modifier, resolves per platform, and migrat
     'but a later explicit Z stays');
 });
 
+test('drawing a circle to summon the wheel is on unless turned off', () => {
+  assert.equal(defaultSettings().overlay.circle, true);
+  assert.equal(normalizeSettings({ version: 5, overlay: {} }).overlay.circle, true, 'older settings take the default');
+  assert.equal(normalizeSettings({ version: 5, overlay: { circle: false } }).overlay.circle, false, 'turning it off sticks');
+  assert.equal(normalizeSettings({ version: 5, overlay: { circle: 'no' } }).overlay.circle, true, 'only a real boolean counts');
+});
+
 test('the hold key reads as its key cap and matches either side of a modifier', () => {
   assert.equal(holdKeyLabel('auto', 'mac'), '⌥ Option');
   assert.equal(holdKeyLabel('auto', 'win'), 'Alt');

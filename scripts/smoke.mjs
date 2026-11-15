@@ -680,6 +680,117 @@ try {
     await chrome.tabs.update(${overlayTab}, { active: true }); })()`);
   await overlayPage.send('Page.bringToFront').catch(() => {});
 
+  // Drawing a circle with no key held summons the wheel for one hand (spec R53). It stays put: a
+  // click runs, a click well outside it, any key, or a while idle puts it away.
+  {
+    const saveCircle = on => msg({ type: 'save-settings', settings: { ...settingsView.settings,
+      overlay: { enabled: true, holdCode: 'auto', holdMs: 0, circle: on } } });
+    await saveCircle(true);
+    await holdKey('keyUp');
+    await sleep(700);
+    const tabCount = () => sw.eval(`chrome.tabs.query({ windowId: ${windowId} }).then(t => t.length)`);
+    const clickAt = async (x, y) => {
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await overlayPage.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+      }
+    };
+    /** A circle and a half, 15° a sample, as fast as input can be dispatched: well inside 800ms. */
+    const drawCircle = async (center = openSpace) => {
+      let host = { shown: 'none' };
+      for (let attempt = 0; attempt < 3 && host.shown !== 'block'; attempt++) {
+        await pressEscape();
+        await sleep(250);
+        for (let i = 0; i <= 40; i++) {
+          const angle = (2 * Math.PI * i) / 24;
+          await movePointer(Math.round(center.x + 40 * Math.cos(angle)), Math.round(center.y + 40 * Math.sin(angle)));
+        }
+        await sleep(400);
+        host = await readHost();
+      }
+      return host;
+    };
+    const hintText = async () => {
+      const [row] = await piercedRows(overlayPage, entry => entry.class === 'hub-hint');
+      if (!row) return null;
+      const { object } = await overlayPage.send('DOM.resolveNode', { nodeId: row.nodeId });
+      const { result } = await overlayPage.send('Runtime.callFunctionOn', { objectId: object.objectId, returnByValue: true,
+        functionDeclaration: 'function () { return this.textContent; }' });
+      return result.value;
+    };
+    await overlayPage.eval(`window.__pageClicks = 0; document.addEventListener('click', () => { window.__pageClicks++; })`);
+
+    const before = await tabCount();
+    const drawn = await drawCircle();
+    (drawn.shown === 'block')
+      ? pass('drawing a circle and a half with no key held summons the wheel')
+      : fail('circle summon', JSON.stringify(drawn));
+    const aim = await withTimeout(slotPointOf(overlayPage, 'duplicate-tab'), 5000, 'find the duplicate badge after a circle');
+    await movePointer(aim.x, aim.y);
+    await sleep(1300);
+    const hint = await withTimeout(hintText(), 5000, 'read the circle hint');
+    const stillOpen = await readHost();
+    (stillOpen.shown === 'block' && /click|点击|クリック/i.test(hint ?? ''))
+      ? pass('a circle-summoned wheel stays open without a key and its hint says click, not release')
+      : fail('circle hint', JSON.stringify({ stillOpen, hint }));
+    await clickAt(aim.x, aim.y);
+    await sleep(900);
+    const ran = await tabCount();
+    const closedAfterRun = (await readHost()).shown;
+    (ran === before + 1 && closedAfterRun === 'none')
+      ? pass('clicking a sector of a circle-summoned wheel runs it and closes the wheel')
+      : fail('circle click run', JSON.stringify({ before, ran, closedAfterRun }));
+    await sw.eval(`(async () => { const tabs = await chrome.tabs.query({ windowId: ${windowId} });
+      const extra = tabs.filter(t => t.url.includes('title=Overlay'));
+      if (extra.length > 1) await chrome.tabs.remove(extra[extra.length - 1].id);
+      await chrome.tabs.update(${overlayTab}, { active: true }); })()`);
+    await overlayPage.send('Page.bringToFront').catch(() => {});
+    await sleep(500);
+
+    await drawCircle();
+    const clicksBefore = await overlayPage.eval('window.__pageClicks');
+    await movePointer(10, 10);
+    await sleep(200);
+    await clickAt(10, 10);
+    await sleep(600);
+    const outside = { shown: (await readHost()).shown, tabs: await tabCount(), clicks: await overlayPage.eval('window.__pageClicks') - clicksBefore };
+    (outside.shown === 'none' && outside.tabs === before && outside.clicks === 0)
+      ? pass('a click well outside a circle-summoned wheel cancels it, runs nothing, and never reaches the page')
+      : fail('circle outside click', JSON.stringify(outside));
+
+    await drawCircle();
+    for (const type of ['keyDown', 'keyUp']) {
+      await overlayPage.send('Input.dispatchKeyEvent', { type, key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, text: type === 'keyDown' ? 'a' : undefined });
+    }
+    await sleep(400);
+    const afterKey = (await readHost()).shown;
+    (afterKey === 'none')
+      ? pass('any key puts a circle-summoned wheel away')
+      : fail('circle key cancel', JSON.stringify({ afterKey }));
+
+    const reopened = await drawCircle();
+    await sleep(5600);
+    const afterIdle = (await readHost()).shown;
+    (reopened.shown === 'block' && afterIdle === 'none' && await tabCount() === before)
+      ? pass('a circle-summoned wheel left alone for 5 seconds closes by itself and runs nothing')
+      : fail('circle idle close', JSON.stringify({ reopened, afterIdle }));
+
+    await saveCircle(false);
+    await sleep(700);
+    await pressEscape();
+    await sleep(250);
+    for (let i = 0; i <= 40; i++) {
+      const angle = (2 * Math.PI * i) / 24;
+      await movePointer(Math.round(openSpace.x + 40 * Math.cos(angle)), Math.round(openSpace.y + 40 * Math.sin(angle)));
+    }
+    await sleep(400);
+    const off = (await readHost()).shown;
+    (off === 'none')
+      ? pass('with circle summoning off, drawing a circle shows nothing')
+      : fail('circle off', JSON.stringify({ off }));
+    await movePointer(openSpace.x, openSpace.y);
+    await sleep(250);
+  }
+
   // Scrolling while a stepping sector is selected: one notch is one more step, the target shows in
   // the tab strip as part of the selection without being activated, and release jumps once.
   {
