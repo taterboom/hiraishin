@@ -1,3 +1,65 @@
+# 1.2.0 发版：画圈召出（R53）（2026-11-15）
+
+照 1.1.0 的做法。1.1.0 已过审上架（商店页显示 1.1.0，更新于 2026-11-11）。
+
+- [x] 1. 给 1.1.0 补 `v1.1.0` tag（打在 `1af329f`，只打本地）
+- [x] 2. 版本号 1.2.0：manifest、package.json / lock、`site/actions.json`、三语隐私页「适用版本」
+- [x] 3. 商店长描述三语各加一句画圈召出（STORE_LISTING）；官网三语首页「按住、甩动、松开」段和 JSON-LD featureList 加同一句；llms.txt 加一句
+- [x] 4. 验证：单元、check、`npm run package` 出 `dist/hiraishin-1.2.0.zip`，并和 1.1.0 比文件清单（应只多 `src/circle.js`）；浏览器完整回归跑在发布版上（跑之前确认没有别的无头 Chrome）→ 单元 144/144、check 通过、包只多 `src/circle.js`、manifest 只改版本号、回归 83/83
+- [x] 5. 提交：发版一个提交；宣传片（`promo/`、网站放片）单独一个提交
+- [ ] 6. 你：商店后台上传 ZIP、贴三语长描述、填宣传视频链接、提交审核；我：部署网站（隐私页 1.2.0 + 宣传片）
+
+# 宣传片 30 秒（2026-11-15，三语已出，英文版已上 YouTube）
+
+依据：`~/Documents/workspace_taterboom/vibe-motion-lab/notes/playbook.md` 的宣传片路线（节拍表 8–12 拍、每拍一个主动作、转场重叠 6–12 帧；pixel2motion 数值档位；真实素材）+ 通用做法 1–8。
+已定（用户 2026-11-15）：30 秒、16:9 1920×1080 30fps、先英文后中日、不配音，用配乐和音效。
+
+## 路线
+
+- 工程：`promo/` 独立 Remotion 工程（自己的 package.json，不动扩展依赖），Remotion 四个包钉 **4.0.484**。成片输出到 `promo/out/`（不入库）。
+- **轮盘用真组件**：直接 import `ui/overlay/Wheel.tsx` 和它的 CSS，按帧号传 `activeIndex` / `offset` / `hint`，画面和产品像素一致、矢量清晰；CSS 过渡和 `hub-roll` 在视频里关掉，改由帧号驱动。
+- 浏览器窗口、标签栏、光标、Alt 键帽用代码画（中性外观，不仿 Chrome 商标）；网页内容：落地页是 `site/` 的真截图（三语），两篇文档在 `promo/src/Pages.tsx` 里画（为了逐词选中）。
+- 整片表演写成纯函数 `showAt(t)`；文案与时间写成数据，换语言只换一个文件。
+- 红线：照 `HARD_RULES.md`（拷入 `promo/`，MIT）写进 `promo/CLAUDE.md`。
+- 「发送给 AI」一拍：按 `docs/store-assets/README.md`「不要用模拟站点发送结果」的要求，**不仿造 ChatGPT / Claude 页面**；只演示选中文字 → 轮盘「Send to ChatGPT」瓣 → 中性的「Sent」字卡。以后要真实画面，需要你在已登录的 Chrome 里录一段。
+- 旧的 canvas 方案 `scripts/promo/` 等新片验收后删掉（连同 package.json 两条脚本）。
+
+## 节拍表（定稿，对齐配乐；源头是 `promo/src/timeline.ts`）
+
+| # | 秒 | 主动作 | 字幕（en） |
+|---|---|---|---|
+| 1 | 0–1.74 | 镜头贴着 14 个标签的标签栏，光标找来找去，点开落地页 | Too many tabs? |
+| 2 | 1.74–4.35 | 乐句点：标志描边 + Hiraishin，标语三段踩拍 | Hold Option / Alt. Flick. Done. |
+| 3 | 4.35–8.70 | 按 Alt，向右下甩「切回上一 Tab」，停 1 秒出提示，标签栏预览，松开 | Hold Option / Alt, flick, release |
+| 4 | 8.70–11.31 | 向上甩「访问历史后退」→ 回到落地页 | Flick up to go back |
+| 5 | 11.31–15.66 | 向左甩，出滚动提示，滚三格 −2 −3 −4，标签栏跟着预览，松开一次跳到 | Scroll to jump further |
+| 6 | 15.66–19.14 | 左下甩「关闭右侧」（琥珀色、Close 8），真确认卡，点 Close 8，8 个标签收起 | Tidy up in one flick |
+| 7 | 19.14–20.88 | 每拍换一种：4 / 6 / 8 / 12 等分 | Your directions, your actions |
+| 8 | 20.88–24.36 | 选中一段 → 左上甩「Send to ChatGPT」，乐句点松开 → 标签栏出现 ChatGPT + 提示 | Send a selection to AI |
+| 9 | 24.36–27.42 | 三条要点踩拍落位 | Runs locally · No ads · Customize every sector |
+| 10 | 27.42–30 | 最后一击：标志 + Hiraishin + 商店 / 网址 | A wheel for your browser |
+
+## 步骤
+
+- [x] 1. 声音先行：配乐 Full of Energy（Freesound 520192，CC0，约 138 BPM，乐句 6.96 秒），从 3.94 秒起用，乐句点落在 1.74 / 8.70 / 15.66 / 22.62，最后一击 27.42；音效 9 个，均 CC0，出处 `promo/CREDITS.md`
+- [x] 2. 搭 `promo/`：Remotion 4.0.484 + React 19（钉到本工程），直接引入真 `Wheel.tsx` / `Confirmation.tsx` 和产品 CSS，`HARD_RULES.md`、`CLAUDE.md`
+- [x] 3–4. `src/show.ts` 的 `showAt(t)` 写完全片；节拍按配乐重排（见 `src/timeline.ts`）；「复制为 Markdown」一拍换成「4 / 6 / 8 / 12 等分」——默认轮盘里没有复制链接，换成演示可自定义
+- [x] 5. 音效对齐事件帧（实测落点与设定相差不到 50ms），按分轨实测调平衡；成片响度 −16 LUFS、峰值 −1.4 dBFS（`scripts/master.sh`）
+- [x] 6. 自查三轮：半尺寸渲整片 + 拼图 + 抽帧；tsc、红线扫描、`scripts/check-show.mjs` 数值校验（反向测试确认能抓住回归）
+- [x] 7. 你看英文版 → 改（Option / Alt、要点去掉试用和价格、出字配音效）→ 英文定稿；中文、日文版已出（`src/copy.ts` 的 zh / ja；字体按语言切换，日文用 Hiragino；选区段落按语言调长度，选到光标处为止）
+- [x] 7b. 中文落地页多余的英文斜体行（本地化时漏删，含 14-day free trial）已删，重截 `shots/site-zh.png`、重渲中文版
+- [x] 7c. 官网放片：`site/media/promo-{en,zh,ja}.{mp4,jpg}`（自托管，不嵌 YouTube，免得第三方脚本与隐私说法冲突）；三语首页按钮下方 `<video controls preload=none>`，不自动播放；JSON-LD 加 VideoObject。桌面与手机宽度截图已查
+- [ ] 7d. 你看网站改动 → `npm run site:deploy`
+- [x] 8a. 删旧 `scripts/promo/` 和 package.json 的 promo:record / promo:render
+- [x] 8b. 英文版已上传 YouTube：https://youtu.be/L3TZ_iPZe7s（只传英文；中日版只放官网）；STORE_LISTING 已记录
+- [ ] 8c. 你在商店后台「商品详情」填这条 YouTube 链接（各语言都填它）
+
+## Review
+- 成片：`promo/out/hiraishin-promo-en.mp4`（1920×1080，30 秒，6.8 MB，不入库）。重出：`cd promo && scripts/master.sh en`（约 40 秒）。
+- 自查修掉的问题：① 1600 宽视口下轮盘文字太小 → 视口改 1200（接近笔记本）+ 推镜；② 光标在按住期间慢慢漂回圆心，轮盘退回「松开取消」——关键帧之间缺「保持」帧，加了并写成数值校验；③ 真 `Confirmation` 用 `getBoundingClientRect` 定位，镜头缩放后偏了 75px → 片中用样式表钉位置；④ 发送那一拍轮盘出了视口 → 按产品同样的 208px 边距规则夹住圆心；⑤ 点击、滚轮音比配乐低 5–11 dB 听不见 → 分轨实测后调到与配乐齐平或略高。
+- 没仿造 ChatGPT 页面：发送后只在标签栏出现「ChatGPT」标签 + 中性的「Sent to ChatGPT」提示（相当于开了「发送后返回来源页」）。
+- 我听不到声音：配乐和音效是按下载量、评分和实测数据挑的，听感要你判断。
+
 # 画圈召出轮盘（2026-11-15，已完成，用户真机确认）
 
 交互：不按键、不按鼠标键，指针 800ms 内同方向画满 1.5 圈 → 轮盘在画完处出现并停住 → 滑向一瓣 → 左键点击执行。点圆心 / 轮盘外（吞掉点击）、右键、Esc、任意键、失焦、5 秒无活动收起。默认开启（用户真机试过后决定，起初为默认关闭）。决策见规格 R53。

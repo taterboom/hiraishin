@@ -1,6 +1,6 @@
-# Chrome 网上应用店上架资料 · 1.1.0
+# Chrome 网上应用店上架资料 · 1.2.0
 
-状态：1.0.0 已上架（2026-11-09 确认商店页可访问）。1.1.0 已提交审核（2026-11-11）：长描述三语各加一条「滚轮一次跳多步」（下方已改），短描述与截图不变：https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg
+状态：1.1.0 已上架（2026-11-11 过审，商店页显示 1.1.0）。1.2.0 待提交：长描述三语各在开头一段后加一段「画圈召出」（下方已改），短描述与截图不变；宣传视频栏填 https://youtu.be/L3TZ_iPZe7s：https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg
 
 > **收费口径（2026-09-30 已统一）**：14 天全功能试用，从首次成功动作开始计时；之后一次性购买，非订阅；实际售价需与正式付款页核对，当前文案不写金额。唯一的开发者服务器是授权服务，不含浏览数据。网站首页三语 FAQ、`llms.txt`、README 与隐私页保持同一说法；JSON-LD 的 `offers` 暂时删除，定价后再补。
 
@@ -13,6 +13,7 @@
 | 默认语言 | manifest `default_locale: "en"` | 其他语言的用户看到英文 |
 | 长描述 | 后台“商品详情”，按语言分别填写 | 在后台切换语言后粘贴下文对应版本 |
 | 截图、宣传图 | 后台；截图可按语言分别上传，宣传图共用 | 未上传某语言的截图时回退默认语言；宣传图不区分语言。商店截图没有说明文字字段，下文“截图说明”用于图中文字或替代文本 |
+| 宣传视频 | 后台“商品详情”的 YouTube 链接栏 | 三种语言都填英文版 `https://youtu.be/L3TZ_iPZe7s`（30 秒，无配音，画面字幕为英文）。中日版只放官网（`site/media/promo-{zh,ja}.mp4`），没有上传 YouTube。源工程在 `promo/` |
 | 类别、官网、支持网址、隐私政策网址 | 后台，不分语言 | 类别：生产工具（Productivity）。官网 `https://hiraishin.44san.com/`；隐私政策 `https://hiraishin.44san.com/privacy`（英文，页内可切换中文 / 日文） |
 | 单一用途、权限理由、隐私表单 | 后台“隐私”页，不分语言 | 见文末，供审核阅读 |
 
@@ -39,6 +40,8 @@
 用轮盘快速操作浏览器。
 
 按住 Option（Windows / Linux 为 Alt），甩动鼠标选择动作，松开执行。只按住不动不会弹出；停在圆心松手不执行，Esc 或右键取消。也可以点击工具栏图标，直接点击轮盘上的动作。
+
+一只手不方便按键时，不按任何键快速画一圈半，也能召出轮盘，点击执行；可在设置中关闭。
 
 你的方向，你的动作
 • 4 / 6 / 8 / 12 等分，每个分区可放入动作或留空。
@@ -95,6 +98,8 @@ ChatGPT 是 OpenAI 的商标，Claude 是 Anthropic 的商标。本扩展与两�
 
 Option（Windows / Linux では Alt）を押しながらマウスを振ってアクションを選び、離すと実行します。キーを押したまま動かさなければ何も表示されず、中心で離しても実行されません。Esc キーか右クリックでキャンセルできます。ツールバーのアイコンをクリックして、ホイール上のアクションを直接クリックすることもできます。
 
+片手しか使えないときは、キーを押さずに円をすばやく 1 周半描くとホイールが開き、クリックで実行できます。設定でオフにできます。
+
 方向もアクションも自分で決める
 • 4 / 6 / 8 / 12 分割から選べ、各セクターにアクションを入れるか空けておけます。
 • ツールバーのホイールとページ内ホイールは同じ設定を共有します。
@@ -149,6 +154,8 @@ ChatGPT は OpenAI の、Claude は Anthropic の商標です。本拡張機能�
 Drive your browser fast with a wheel.
 
 Hold Option (Alt on Windows / Linux), flick the mouse toward an action and release to run it. Just holding the key shows nothing, releasing in the center does nothing, and Esc or right-click cancels. You can also click the toolbar icon and click an action on the wheel.
+
+With only one hand free, draw a quick circle and a half without pressing any key: the wheel opens and you click an action. You can turn this off in settings.
 
 Your directions, your actions
 • Split the wheel into 4 / 6 / 8 / 12 sectors; put an action in each one or leave it empty.
@@ -244,6 +251,7 @@ Remote code: No. All JavaScript, including React, is bundled in the package; the
 
 - 128×128 图标：`icons/128.png`。
 - 可选的小宣传图：440×280，见 `store-assets/promo-440x280.png`（目前只有中文版）。
+- 宣传视频：`https://youtu.be/L3TZ_iPZe7s`（英文版，2026-11-15 上传）。改产品界面后可在 `promo/` 重渲（`scripts/master.sh <locale>`），重新上传后更新此链接。
 - 截图至少 1 张，1280×800 或 640×400。已用 `npm run store:shots` 按中日英各拍网页轮盘 `02-wheel-<lang>.png` 与设置页 `01-settings-<lang>.png`（全新安装、发布版 manifest、官网首页为背景），按语言分别上传，网页轮盘放第一张。`01-wheel-settings.png` 是 0.2.0 旧图，不要上传。勿伪造真实 AI 发送成功图。
 - ChatGPT / Claude 登录后的发送效果截图，须在真实账号验收通过后再制作；当前 fixture 验证不能替代此项。
 
