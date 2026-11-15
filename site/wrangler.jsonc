@@ -4,6 +4,9 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "hiraishin-site",
   "compatibility_date": "2026-09-28",
-  "assets": { "directory": ".", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  // worker.js only answers byte ranges for the promo videos (Safari needs 206); everything else
+  // is served straight from the static assets.
+  "main": "worker.js",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/media/*"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
   "routes": [{ "pattern": "hiraishin.44san.com", "custom_domain": true }]
 }
