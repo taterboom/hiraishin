@@ -61,6 +61,7 @@
         "ウィンドウごとのタブ履歴を戻る / 進む",
         "直前のタブに切り替え",
         "左 / 右のタブに切り替え（端では反対側へ）",
+        "キーを押したままスクロールして離れたタブへ一気に移動。離す前に移動先を強調表示",
         "右側のタブを閉じる、タブを複製、タブを左 / 右 / 先頭 / 末尾へ移動、新しいウィンドウへ移動",
         "タブのリンクをプレーンテキストまたは Markdown でコピー",
         "ChatGPT / Claude を開く、または選択テキストを送信（現在のウィンドウで一番左にある該当タブ）",
@@ -109,7 +110,9 @@
   h2 { margin-top: 44px; font-size: 22px; }
   .promo { margin: 32px 0 0; }
   .promo video { display: block; width: 100%; height: auto; border-radius: 12px; background: #141a16; }
-  .feature { padding: 16px 0; border-top: 1px solid #e3e5db; }
+  .loop { margin: 16px 0 8px; }
+  .loop video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #f6f1df; }
+  .feature { scroll-margin-top: 16px; padding: 16px 0; border-top: 1px solid #e3e5db; }
   .feature h3 { margin: 0 0 6px; font-size: 16px; }
   .feature p { margin: 0; color: #4a5142; }
   kbd { padding: 2px 6px; border: 1px solid #d7dbcf; border-radius: 4px; background: #fff; font-size: 12px; }
@@ -130,24 +133,37 @@
   <figure class="promo"><video controls preload="none" playsinline width="1920" height="1080" poster="../media/promo-ja.jpg" aria-label="30 秒でわかる Hiraishin：Option / Alt を押して、ホイールを振って、離す"><source src="../media/promo-ja.mp4" type="video/mp4"></video></figure>
 
   <h2>まずはホイールから</h2>
-  <section class="feature"><h3>押して、振って、離す</h3><p>macOS では Option、Windows / Linux では Alt を押しながらマウスを振ってアクションを選び、離すと実行します。キーを押したまま動かさなければ何も表示されず、中心で離しても何も実行されません。Esc キーか右クリックでキャンセルできます。片手しか使えないときは、キーを押さずに円をすばやく 1 周半描くとホイールが開き、クリックで実行できます。設定でオフにできます。</p></section>
+  <section class="feature"><h3>押して、振って、離す</h3><p>macOS では Option、Windows / Linux では Alt を押しながらマウスを振ってアクションを選び、離すと実行します。キーを押したまま動かさなければ何も表示されず、中心で離しても何も実行されません。Esc キーか右クリックでキャンセルできます。</p></section>
+  <section class="feature" id="circle">
+    <h3>片手なら、円を描くだけ</h3>
+    <p>片手しか使えないときは、キーを押さずに円をすばやく 1 周半描くとホイールが開き、クリックで実行できます。設定でオフにできます。</p>
+    <figure class="loop"><video muted loop playsinline controls preload="none" width="1600" height="900" poster="../media/circle-ja.jpg" aria-label="円を 1 周半描くとホイールが開き、クリックで実行"><source src="../media/circle-ja.mp4" type="video/mp4"></video></figure>
+  </section>
   <section class="feature"><h3>方向もアクションも自分で決める</h3><p>ホイールは 4 / 6 / 8 / 12 分割から選べ、各セクターにアクションを入れるか空けておけます。ツールバーのアイコンをクリックしても同じホイールが開き、クリックで実行できます。ホイールからタブをまとめて閉じるときは、閉じる数を表示して確認してから実行します。</p></section>
   <h2>こんなときに</h2>
-  <section class="feature">
+  <section class="feature" id="history">
     <h3>「さっきのページはどこ？」→ タブ履歴を戻る / 進む</h3>
     <p>実際に切り替えたタブをウィンドウごとに記録し、VS Code の移動履歴のように戻ったり進んだりできます。既定のキーは <kbd>Ctrl+,</kbd> / <kbd>Ctrl+.</kbd> です。<kbd>Ctrl+-</kbd> / <kbd>Ctrl+Shift+-</kbd> などをページ内ショートカットとして自分で設定することもできます。戻ったあとに手動で別のタブに切り替えると、その先の履歴は切り捨てられます。端まで来たらそこで止まります。</p>
+    <figure class="loop"><video muted loop playsinline controls preload="none" width="1600" height="900" poster="../media/history-ja.jpg" aria-label="上へ振ると戻る、下へ振ると進む、右下へ振ると直前のタブと行き来"><source src="../media/history-ja.mp4" type="video/mp4"></video></figure>
   </section>
-  <section class="feature">
+  <section class="feature" id="jump">
+    <h3>「行きたいタブがずっと離れている」→ 離れたタブへ一気に移動</h3>
+    <p>左または右のタブの方向へ振り、キーを押したままスクロールすると、1 目盛りごとに移動先が 1 つずつ変わります。移動先のタブはタブバーで先に強調表示され、キーを離すと移動します。タブ履歴の戻る / 進むでも、同じように一度に複数進めます。</p>
+    <figure class="loop"><video muted loop playsinline controls preload="none" width="1600" height="900" poster="../media/jump-ja.jpg" aria-label="左へ振ってスクロールすると移動先のタブが強調表示され、離すと移動"><source src="../media/jump-ja.mp4" type="video/mp4"></video></figure>
+  </section>
+  <section class="feature" id="close-right">
     <h3>「この作業はここまで」→ 右側のタブを閉じる、新しいウィンドウへ移動</h3>
     <p>現在のタブを基準に、右側の固定されていないタブをすべて閉じます。現在のタブ、または現在のタブと左側・右側のタブをまとめて新しいウィンドウへ移動でき、タブグループの名前と色も引き継がれます。</p>
+    <figure class="loop"><video muted loop playsinline controls preload="none" width="1600" height="900" poster="../media/close-right-ja.jpg" aria-label="左下へ振ると閉じる数が表示され、確認すると右側のタブを閉じる"><source src="../media/close-right-ja.mp4" type="video/mp4"></video></figure>
   </section>
   <section class="feature">
     <h3>「毎回この操作が面倒」→ タブの複製・移動、リンクのコピー</h3>
     <p>タブの複製、左 / 右 / 先頭 / 末尾への移動、1 つまたは複数のタブのリンクのコピー（プレーンテキストまたは Markdown）。どれもショートカットを割り当てられます。</p>
   </section>
-  <section class="feature">
+  <section class="feature" id="send-ai">
     <h3>「見つけた内容をすぐ AI に渡したい」→ ChatGPT / Claude に入力・送信</h3>
     <p>テキストを選択し、ホイール、ショートカット、または右クリックから実行すると、Hiraishin は現在のウィンドウで一番左にあるチャットタブに切り替え（なければ隣に新しく開き）、入力して送信します。下書きがあれば上書きしません。未ログインのときや、送信を確認できないときは、はっきりお知らせします。「送信後に元のページへ戻る」も選べます。互換性のあるサイトをカスタム送信先として設定することもできますが、正しい URL ルールとページのセレクターが必要です。</p>
+    <figure class="loop"><video muted loop playsinline controls preload="none" width="1600" height="900" poster="../media/send-ai-ja.jpg" aria-label="文章を選択し、左上へ振って離すと ChatGPT に送信"><source src="../media/send-ai-ja.mp4" type="video/mp4"></video></figure>
   </section>
 
   <h2>アクション一覧</h2>
@@ -177,5 +193,6 @@
     <p>Hiraishin（飛雷神）は <a href="https://github.com/taterboom">taterboom</a> が開発しています。<a href="https://koe.44san.com/hiraishin?lang=ja">欲しい機能を伝える</a>。<a href="privacy">プライバシーとデータの取り扱い</a>。<a href="terms">購入・返金（特定商取引法に基づく表記）</a>。Chrome 121 以降が必要です。</p>
   </footer>
 </main>
+<script type="module" src="../loops.js"></script>
 </body>
 </html>
