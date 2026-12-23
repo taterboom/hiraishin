@@ -1,16 +1,16 @@
 // The five feature shorts. Tabs are plain numbered pages, so "which tab" can be read at a glance.
 import type {ReactNode} from 'react';
-import {useCurrentFrame} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {ease, prog, pulse, track} from '../anim';
 import {DEAD_ZONE} from '../../../ui/overlay/Wheel';
 import {setLocale} from '../../../src/i18n.js';
 import {createHistory, findTarget, moveCursor, recordVisit} from '../../../src/history.js';
 import {Pointer, blue, ink} from '../cn/shared';
 import {COPY, type Copy, type EpisodeId, type Locale} from './copy';
-import {BrowserWindow, ConfirmCard, DIAL, Frame, GestureWheel, LIT, Ring, Soundtrack, TAB_Y, tabX, type Gesture, type Sound, type Step, type TabView} from './stage';
+import {BrowserWindow, ConfirmCard, DIAL, Frame, GestureWheel, LIT, LayoutContext, Ring, Soundtrack, Stage, TAB_Y, tabX, type Gesture, type Sound, type Step, type TabView} from './stage';
 
 type Point = [frame: number, x: number, y: number];
-interface View {tabs: TabView[]; page: number; select?: number; overlay?: ReactNode; keycap?: string | null; note?: string | null}
+interface View {tabs: TabView[]; page: number; select?: number; overlay?: ReactNode; trail?: ReactNode; keycap?: string | null; note?: string | null}
 interface Episode {
   /** Frame of the music file to start on, so its last hit can land on the sign-off. */
   musicFrom?: number;
@@ -183,19 +183,19 @@ const history: Episode = {
     return {
       tabs: tabs(10, stop.tab, (n) => ({preview: Boolean(lit) && n === stops[now + 1].tab, glow: n === stop.tab && now > 2 ? pulse(f, stop.at, 5, 12) : 0})),
       page: stop.tab, keycap: MOVES.some(({g}) => held(f, g)) ? HOLD : null,
+      trail: trail > 0 && <div style={{display: 'flex', alignItems: 'center', gap: 16, opacity: trail, fontSize: 34, fontWeight: 600, color: '#44504a'}}>
+        {copy.seen}
+        {stop.entries.map((n, i) => {
+          const here = i === stop.cursor;
+          return <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16}}>
+            {i > 0 && <span style={{fontSize: 38}}>→</span>}
+            <span style={{width: 76, height: 76, boxSizing: 'border-box', display: 'grid', placeItems: 'center', borderRadius: 20, fontSize: 42, fontWeight: 750, color: 'white', background: COLORS[n - 1],
+              border: here ? '6px solid ' + ink : '6px solid transparent', backgroundClip: 'padding-box', opacity: here ? 1 : 0.5, transform: `scale(${here ? 1 + 0.18 * pulse(f, stop.at, 4, 8) : 0.86})`}}>{n}</span>
+          </div>;
+        })}
+      </div>,
       overlay: <>
         {MOVES.map(({g, action}) => <GestureWheel key={g.down} f={f} g={g} px={px} py={py} selectFirst={copy.selectFirst} scrollCue={action !== 'previous'}/>)}
-        {trail > 0 && <div style={{position: 'absolute', top: 412, left: 74, display: 'flex', alignItems: 'center', gap: 16, opacity: trail, fontSize: 34, fontWeight: 600, color: '#44504a'}}>
-          {copy.seen}
-          {stop.entries.map((n, i) => {
-            const here = i === stop.cursor;
-            return <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16}}>
-              {i > 0 && <span style={{fontSize: 38}}>→</span>}
-              <span style={{width: 76, height: 76, boxSizing: 'border-box', display: 'grid', placeItems: 'center', borderRadius: 20, fontSize: 42, fontWeight: 750, color: 'white', background: COLORS[n - 1],
-                border: here ? '6px solid ' + ink : '6px solid transparent', backgroundClip: 'padding-box', opacity: here ? 1 : 0.5, transform: `scale(${here ? 1 + 0.18 * pulse(f, stop.at, 4, 8) : 0.86})`}}>{n}</span>
-            </div>;
-          })}
-        </div>}
       </>,
     };
   },
@@ -221,12 +221,28 @@ export function Scene({e, copy, f, brandAt = e.brandAt, title = copy.episodes[e.
   const click = Math.max(0, ...e.clicks.map((at) => pulse(f, at, 2, 5)));
   const view = e.view(f, x, y, copy);
   const steps = stepsOf(e, copy).map(([at, text], i): Step => [settled && !i ? -99 : at, text]);
-  return <Frame copy={copy} f={f} title={title} steps={steps} keycap={view.keycap} note={view.note} brandAt={brandAt} cover={cover}>
-    <BrowserWindow tabs={view.tabs} path={copy.page.path(view.page)} sample={copy.page.sample}><Page n={view.page} select={view.select} page={copy.page}/></BrowserWindow>
-    {view.overlay}
-    <Ring x={x} y={y} power={click}/>
-    <Pointer x={x} y={y} press={click}/>
+  return <Frame copy={copy} f={f} title={title} steps={steps} keycap={view.keycap} note={view.note} trail={view.trail} brandAt={brandAt} cover={cover}>
+    <Stage>
+      <BrowserWindow tabs={view.tabs} path={copy.page.path(view.page)} sample={copy.page.sample}><Page n={view.page} select={view.select} page={copy.page}/></BrowserWindow>
+      {view.overlay}
+      <Ring x={x} y={y} power={click}/>
+      <Pointer x={x} y={y} press={click}/>
+    </Stage>
   </Frame>;
+}
+
+/** A silent loop for the web page: no sign-off, and the end melts back into the first frame. */
+const REST_FRAMES = 30, MELT = 10;
+export const loopFrames = (e: Episode) => e.brandAt + REST_FRAMES + MELT;
+export function Loop({id, locale}: {id: EpisodeId; locale: Locale}) {
+  const f = useCurrentFrame(), copy = useCopy(locale);
+  const e = episodes.find((episode) => episode.id === id)!;
+  const melt = prog(f, loopFrames(e) - MELT, loopFrames(e));
+  const scene = (at: number) => <Scene e={e} copy={copy} f={at} settled brandAt={Infinity}/>;
+  return <LayoutContext.Provider value="wide">
+    {scene(f)}
+    {melt > 0 && <AbsoluteFill style={{opacity: melt}}>{scene(0)}</AbsoluteFill>}
+  </LayoutContext.Provider>;
 }
 
 export function Film({id, cover = false}: {id: EpisodeId; cover?: boolean}) {

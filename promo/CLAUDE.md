@@ -8,5 +8,6 @@
 - 画幅：`Promo-{en,zh,ja}` 是 16:9 母版；`PromoTall-{en,zh,ja}` 是 9:16（小红书 / Reels / Shorts），同一部片，只换 `src/layout.ts` 里的摆位（按键在上、标题居中、窗口铺满宽、镜头推得更近，画面下四分之一留给平台的标题和按钮）。改摆位后两种都要看图；横版可与旧成片逐帧比 PSNR 确认没变。
 - 动图：从母版截「甩一下 → 后退」那 6.75 秒（4.47–11.22 秒，首尾同一画面，可无缝循环），见 `docs/LAUNCH.md` 的素材表。
 - 功能系列短片在 `src/series/`：`stage.tsx` 是共用舞台，五集都在 `episodes.tsx`，片中文字三语都在 `copy.ts`，合成总片在 `all.tsx`（id `all`、`all-en`、`all-ja`，配乐由 `music.sh` 循环加长；改任何一集的时长后要重新对齐片尾重音，对不上会直接报错）；只介绍功能，不加剧情。`src/series/render.sh [id ...]` 出片到 `docs/launch/series/`；换配乐或音效后先跑 `node src/series/levels.mjs`。
+- 系列片的横版：窗口和窗口里的动作只有一套坐标（9:16 画幅），`stage.tsx` 的 `LAYOUT.wide` 把整组平移放大到右边，文字排左边；改动作两种画幅同时变。`all-wide*` 用 `render.sh` 出，官网循环小片（`loop-*`，无声、无片尾、首尾淡接）用 `src/series/loops.sh [集-语言 ...]` 出到 `site/media/`（mp4、jpg、gif）。
 - 自查：`scripts/qa.sh` 半尺寸渲整片 + 拼图 + 抽帧；每次改完都要看图。
 - 音乐、音效只用 CC0，出处记在 [CREDITS.md](CREDITS.md)。

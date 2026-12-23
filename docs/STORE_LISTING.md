@@ -15,7 +15,7 @@
 | 默认语言 | manifest `default_locale: "en"` | 其他语言的用户看到英文 |
 | 长描述 | 后台“商品详情”，按语言分别填写 | 在后台切换语言后粘贴下文对应版本 |
 | 截图、宣传图 | 后台；截图可按语言分别上传，宣传图共用 | 未上传某语言的截图时回退默认语言；宣传图不区分语言。商店截图没有说明文字字段，下文“截图说明”用于图中文字或替代文本 |
-| 宣传视频 | 后台“商品详情”的 YouTube 链接栏 | 三种语言都填英文版 `https://youtu.be/L3TZ_iPZe7s`（30 秒，无配音，画面字幕为英文）。中日版只放官网（`site/media/promo-{zh,ja}.mp4`），没有上传 YouTube。源工程在 `promo/` |
+| 宣传视频 | 后台“商品详情”的 YouTube 链接栏 | 三种语言都填英文版 `https://youtu.be/L3TZ_iPZe7s`（30 秒，无配音，画面字幕为英文）。中日版只放官网（`site/media/promo-{zh,ja}.mp4`），没有上传 YouTube。源工程在 `promo/`。备选：62 秒功能总片横版 `docs/launch/series/all-wide{-en,-ja,}.mp4`，上传文案见[发布页](launch/index.html#series-wide) |
 | 类别、官网、支持网址、隐私政策网址 | 后台，不分语言 | 类别：生产工具（Productivity）。官网 `https://hiraishin.44san.com/`；隐私政策 `https://hiraishin.44san.com/privacy`（英文，页内可切换中文 / 日文） |
 | 单一用途、权限理由、隐私表单 | 后台“隐私”页，不分语言 | 见文末，供审核阅读 |
 

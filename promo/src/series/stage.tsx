@@ -1,6 +1,6 @@
-// Shared stage for the feature shorts (9:16). Each one introduces a single feature: its name stays on
+// Shared stage for the feature shorts, 9:16 and 16:9. Each one introduces a single feature: its name stays on
 // screen, the line below it says what to do, the window shows it happening. No story. Everything is a pure function of the frame number.
-import type {ReactNode} from 'react';
+import {createContext, useContext, type ReactNode} from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
 import {Wheel, HINT_DELAY, sectorAt} from '../../../ui/overlay/Wheel';
 import {Confirmation} from '../../../ui/overlay/Confirmation';
@@ -15,6 +15,20 @@ export const FPS = 30;
 export const WIN = {left: 48, top: 553, width: 874, height: 792};
 export const STRIP = {height: 88, pad: 12, tab: 77};
 export const DIAL = 1.74;
+
+/** The window and everything that happens in it keep one coordinate system, the 9:16 frame. The wide
+ *  layout moves and scales that whole group to the right and sets the words in a column on the left. */
+export type Layout = 'tall' | 'wide';
+export const LayoutContext = createContext<Layout>('tall');
+export const useLayout = () => useContext(LayoutContext);
+const under = {position: 'absolute', top: 1400, left: 48, width: 874, textAlign: 'center'} as const;
+const side = {position: 'absolute', top: 742, left: 84, width: 740} as const;
+export const LAYOUT = {
+  tall: {width: 1080, height: 1920, stage: undefined, text: {top: 178, left: 70}, type: 1, under, trail: {top: 412, left: 74}, brand: {top: 1392, left: 82},
+    progress: {top: 140, left: 74, width: 760}, list: {top: 484, left: 70, width: 852, step: 162}},
+  wide: {width: 1920, height: 1080, stage: 'translate(818px,-518px) scale(1.1)', text: {top: 206, left: 80}, type: 0.84, under: side, trail: {top: 566, left: 84}, brand: {top: 742, left: 84},
+    progress: {top: 150, left: 84, width: 640}, list: {top: 143, left: 930, width: 900, step: 166}},
+} as const;
 
 /** Centre of tab `slot` in the strip, in frame pixels: where the pointer has to go. */
 export const tabX = (slot: number) => WIN.left + 5 + STRIP.pad + STRIP.tab * (slot + 0.5);
@@ -92,25 +106,32 @@ export function Ring({x, y, power}: {x: number; y: number; power: number}) {
   return power > 0 ? <div style={{position: 'absolute', left: x - 52, top: y - 52, width: 104, height: 104, boxSizing: 'border-box', border: '6px solid ' + blue, borderRadius: '50%', opacity: power, transform: `scale(${1.45 - power * 0.5})`}}/> : null;
 }
 
+/** Holds the window and what happens in it, where this layout wants it. */
+export function Stage({children}: {children: ReactNode}) {
+  const {stage} = LAYOUT[useLayout()];
+  return stage ? <div style={{position: 'absolute', inset: 0, transformOrigin: '0 0', transform: stage}}>{children}</div> : children;
+}
+
 /** Feature name, current step, key cap or note, and the sign-off around the window. */
-export function Frame({copy, f, title, steps, keycap, note, brandAt, cover, children}: {
-  copy: Copy; f: number; title: string; steps: Step[]; keycap?: string | null; note?: string | null; brandAt: number; cover: string | null; children: ReactNode;
+export function Frame({copy, f, title, steps, keycap, note, trail, brandAt, cover, children}: {
+  trail?: ReactNode; copy: Copy; f: number; title: string; steps: Step[]; keycap?: string | null; note?: string | null; brandAt: number; cover: string | null; children: ReactNode;
 }) {
   const [start, text] = cover ? [0, cover] : steps.filter(([at]) => at <= f).at(-1)!;
   const brand = cover !== null || f >= brandAt;
-  const under = {position: 'absolute', top: 1400, left: 48, width: 874, textAlign: 'center'} as const;
+  const at = LAYOUT[useLayout()], [titleSize, stepSize] = copy.size.map((size) => Math.round(size * at.type));
   return <AbsoluteFill lang={copy.lang} style={{fontFamily: copy.font, background: '#f6f1df', color: ink, overflow: 'hidden'}}>
     <AbsoluteFill style={{background: 'radial-gradient(#3c393523 1.8px, transparent 2px)', backgroundSize: '26px 26px'}}/>
     {children}
-    <div style={{position: 'absolute', top: 178, left: 70, fontWeight: copy.bold[0], whiteSpace: 'pre', letterSpacing: -2, WebkitTextStroke: copy.bold[1] + 'px'}}>
-      <div style={{fontSize: copy.size[0], lineHeight: 110 / copy.size[0]}}>{title}</div>
-      <div style={{fontSize: copy.size[1], lineHeight: 1.22, color: blue, marginTop: 10, transformOrigin: 'left top', opacity: cover ? 1 : prog(f, start - 1, start + 3), transform: `translateY(${cover ? 0 : (1 - ease.out(prog(f, start, start + 7))) * 14}px)`}}>{text}</div>
+    {trail && <div style={{position: 'absolute', ...at.trail}}>{trail}</div>}
+    <div style={{position: 'absolute', ...at.text, fontWeight: copy.bold[0], whiteSpace: 'pre', letterSpacing: -2, WebkitTextStroke: copy.bold[1] + 'px'}}>
+      <div style={{fontSize: titleSize, lineHeight: 110 / copy.size[0]}}>{title}</div>
+      <div style={{fontSize: stepSize, lineHeight: 1.22, color: blue, marginTop: 10, transformOrigin: 'left top', opacity: cover ? 1 : prog(f, start - 1, start + 3), transform: `translateY(${cover ? 0 : (1 - ease.out(prog(f, start, start + 7))) * 14}px)`}}>{text}</div>
     </div>
-    {!brand && keycap && <div style={{...under, fontSize: 53}}>
+    {!brand && keycap && <div style={{...at.under, fontSize: 53 * at.type, whiteSpace: 'nowrap'}}>
       <span style={{display: 'inline-block', fontWeight: 700, border: '4px solid ' + ink, padding: '9px 32px', borderRadius: 18, background: lemon, boxShadow: '0 8px 0 ' + ink}}>{keycap}</span>
     </div>}
-    {!brand && !keycap && note && <div style={{...under, fontSize: 36, fontWeight: 550, color: '#44504a', paddingTop: 16}}>{note}</div>}
-    {brand && <div style={{position: 'absolute', top: 1392, left: 82, display: 'flex', alignItems: 'center', gap: 23, opacity: cover ? 1 : prog(f, brandAt, brandAt + 5)}}>
+    {!brand && !keycap && note && <div style={{...at.under, fontSize: 36 * at.type, fontWeight: 550, color: '#44504a', paddingTop: 16}}>{note}</div>}
+    {brand && <div style={{position: 'absolute', ...at.brand, display: 'flex', alignItems: 'center', gap: 23, opacity: cover ? 1 : prog(f, brandAt, brandAt + 5)}}>
       <Mark size={102}/><div style={{fontSize: 46, fontWeight: 670}}>{copy.brand[0]}<div style={{fontSize: 32, fontWeight: 500}}>{copy.brand[1]}</div></div>
     </div>}
   </AbsoluteFill>;

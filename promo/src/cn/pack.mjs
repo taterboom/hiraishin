@@ -9,8 +9,9 @@ import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('../../../', import.meta.url)));
 const launch = 'docs/launch';
 const episodes = ['all', 'history', 'close-right', 'jump', 'send-ai', 'circle'];
-const cn = ['xiaohongshu-douyin', ...episodes.map(id => 'series-' + id), 'replies'];
+const cn = ['xiaohongshu-douyin', ...episodes.map(id => 'series-' + id), 'series-replies', 'replies'];
 const films = ['all-en', 'all-ja'];
+const wide = ['all-wide', 'all-wide-en', 'all-wide-ja'];
 const international = ['x-en','x-ja','reddit', ...films.map(id => 'series-' + id)];
 const source = readFileSync(join(launch, 'index.html'), 'utf8');
 const sectionPattern = /<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g;
@@ -22,6 +23,8 @@ const labels = {
   评论: 'comment', 首条评论: 'comment', 产品链接: 'website', 视频链接: 'video',
   短视频标题: 'short-title', 短视频描述: 'short-description', 视频文字说明: 'transcript',
   'X 主帖': 'x-post', 和分屏的区别: 'split-view', 能自动对比吗: 'specs', 怎么试用: 'trial',
+  视频标题: 'video-title', 视频描述: 'video-description', 怎么切回刚才那页: 'back', 会不会误关标签: 'close',
+  标签太多切得慢: 'jump', '怎么发给 AI': 'send', 不想按键盘: 'one-hand', 演示链接: 'demo-links', 动图链接: 'gif-links',
   能自动看日程吗: 'calendar', 能固定两个页面吗: 'two-tabs',
 };
 
@@ -44,7 +47,7 @@ function assemble(tmp, name, sections) {
     }
   }
   mkdirSync(join(out, 'series'));
-  for (const id of [...(sections === international ? [] : episodes), ...(sections === cn ? [] : films)]) {
+  for (const id of [...(sections === international ? [] : episodes), ...(sections === cn ? [] : films), ...(sections ? [] : wide)]) {
     for (const f of [id + '.mp4', id + '-cover.png']) copyFileSync(join(launch, 'series', f), join(out, 'series', f));
   }
   if (sections !== cn) {

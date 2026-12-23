@@ -35,8 +35,9 @@
 | `hiraishin-promo-{en,zh,ja}.mp4` | 16:9，30 秒，有声 | X、Reddit、即刻、Product Hunt |
 | `hiraishin-promo-tall-{en,zh,ja}.mp4` | 9:16（1080×1920），30 秒，有声；画面下四分之一留空，不会被平台的标题和按钮挡住 | 小红书视频、YouTube Shorts、Instagram Reels |
 | `gif/hiraishin-flick-{en,zh,ja}.gif` | 960×540，6.75 秒，无缝循环，约 2.3 MB：按住 → 甩 → 切回上一个标签，再向上甩后退 | V2EX、GitHub README、技术文、不能直接传视频的地方 |
+| `site/media/{history,close-right,jump,send-ai,circle}-{en,zh,ja}.gif` | 800×450，每条演示一个功能，0.4–1.1 MB；另有同名 mp4 | V2EX、GitHub、技术文、回答具体问题 |
 
-V2EX 只能贴图片链接，动图要先传到图床，或者放进官网 `site/media/` 后部署。
+V2EX 只能贴图片链接，直接用官网的地址，例如 `https://hiraishin.44san.com/media/history-zh.gif`。`hiraishin-flick-*.gif` 不在官网上，要用得先传图床。
 
 按人群换第二句：
 
