@@ -20,6 +20,8 @@ const capabilityLabel = (capability: Capability) => t(`options.capability.${capa
 type LocalePreference = Settings['locale'];
 // The privacy notice is published once per language; English sits at the root.
 const PRIVACY_PAGE: Record<string, string> = { zh: 'zh/privacy.html', ja: 'ja/privacy.html', en: 'privacy.html' };
+// The silent feature loops live on the site, one anchor per feature, so the package stays small.
+const demoUrl = (feature: 'history' | 'circle') => `https://hiraishin.44san.com/${{ zh: 'zh/', ja: 'ja/' }[getLocale() as string] ?? ''}#${feature}`;
 // 44san's shared feedback service (Koe). The link carries only the version and interface language;
 // nothing is sent unless the user writes and submits the form on that page.
 const feedbackUrl = () => `https://koe.44san.com/hiraishin?v=${encodeURIComponent(chrome.runtime.getManifest().version)}&lang=${getLocale()}`;
@@ -159,6 +161,10 @@ function StatusBar({ status }: { status: NonNullable<Status> }) {
   return <p className="status" role="status" aria-live="polite" data-kind={status.kind}>{status.message}</p>;
 }
 
+function DemoLink({ feature }: { feature: 'history' | 'circle' }) {
+  return <a className="demo-link" href={demoUrl(feature)} target="_blank" rel="noreferrer">{t('options.overlay.demo')}</a>;
+}
+
 /** Only what the two key columns cannot show on their own: a binding that will not actually fire. */
 function webProblem(action: ActionInfo, view: SettingsView): string {
   if (!action.web || !action.webBinding) return '';
@@ -229,7 +235,7 @@ function ActionsSection({ view, label, onRecord, onClear, onGrant, onSaveDisable
             </label>
             <p className="overlay-gesture">{view.settings.overlay.holdMs > 0
               ? t('options.overlay.gestureHoldMs', { count: view.settings.overlay.holdMs }) : t('options.overlay.gestureHold')}
-              <span aria-hidden="true"> → </span>{t('options.overlay.gestureFlick')}<span aria-hidden="true"> → </span>{t('options.overlay.gestureRelease')}</p>
+              <span aria-hidden="true"> → </span>{t('options.overlay.gestureFlick')}<span aria-hidden="true"> → </span>{t('options.overlay.gestureRelease')}<DemoLink feature="history" /></p>
           </div>
           <div className="overlay-controls">
             <label className="circle-field">
@@ -238,7 +244,7 @@ function ActionsSection({ view, label, onRecord, onClear, onGrant, onSaveDisable
               <span>{t('options.overlay.circle')}</span>
             </label>
             <p className="overlay-gesture">{t('options.overlay.gestureCircle')}
-              <span aria-hidden="true"> → </span>{t('options.overlay.gestureSlide')}<span aria-hidden="true"> → </span>{t('options.overlay.gestureClick')}</p>
+              <span aria-hidden="true"> → </span>{t('options.overlay.gestureSlide')}<span aria-hidden="true"> → </span>{t('options.overlay.gestureClick')}<DemoLink feature="circle" /></p>
           </div>
           <details className="overlay-help">
             <summary>{t('options.overlay.helpSummary')}</summary>
