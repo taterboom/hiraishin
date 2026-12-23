@@ -208,7 +208,7 @@ If you often compare two pages, when do you prefer switching tabs to putting the
 </section>
 
 <section id="series-all" data-media="series" data-clip="all">
-<h2>总片 · 5 个主要功能</h2>
+<h2>总片 · 中文</h2>
 <p>五集合成一条，62 秒。先发这条做总览，再按顺序发单集。小红书和抖音共用同一条视频、封面和文案。有配乐、音效和字幕，无配音。</p>
 <pre data-label="标题">Chrome 标签页轮盘的 5 个功能</pre>
 <pre data-label="作品描述">按住 Option / Alt，鼠标往一个方向甩，松开键就执行。
@@ -232,6 +232,79 @@ ChatGPT 和 Claude 都支持
 
 #Chrome扩展 #浏览器插件 #效率工具 #电脑技巧</pre>
 <pre data-label="置顶评论">视频里是默认的方向，每个方向放什么动作都可以在设置里换。你最想先用哪一个？电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+<pre data-label="X 主帖">我给 Chrome 做了个标签页轮盘「飛雷神」。按住 Option / Alt，甩一下鼠标，松开就执行。
+
+↑↓ 按看过的顺序后退、前进
+↘ 最近两页来回切
+↙ 关闭右侧标签页
+← + 滚轮，一次跳多个
+↖ 选中文字发给 AI
+
+免费试用 14 天，之后买断
+https://hiraishin.44san.com/zh/</pre>
+</section>
+
+<section id="series-all-en" data-media="series" data-clip="all-en" lang="en">
+<h2>总片 · English</h2>
+<p lang="zh-CN">62 秒，9:16。X 用主帖和跟帖，YouTube Shorts 等竖屏平台用标题和描述。</p>
+<pre data-label="主帖">I built a gesture wheel for Chrome tabs. Hold Option / Alt, flick the mouse, release.
+
+↑ ↓ retrace your tabs
+↘ flip between the last two
+↙ close tabs to the right
+← + scroll to jump several
+↖ send selected text to AI
+
+Free for 14 days, then pay once.
+https://hiraishin.44san.com/</pre>
+<pre data-label="跟帖">Only one hand free? Draw a quick circle and a half with the mouse. The wheel opens with no key held, and you click an action.
+
+Closing tabs from the wheel shows the count first and waits for you to confirm. You can change what each direction does.</pre>
+<pre data-label="短视频标题">5 things you can do with a gesture wheel for Chrome tabs</pre>
+<pre data-label="短视频描述">Hold Option / Alt, flick the mouse in a direction, and release.
+
+1. Retrace your tabs ↑ ↓ ↘ Go back and forward in the order you viewed them, or flip between the last two.
+2. Close tabs to the right ↙ See the count, then confirm.
+3. Jump several tabs ← + scroll. The tab strip shows where you’ll land before you release.
+4. Send selected text to AI ↖ Works with ChatGPT and Claude.
+5. One hand? Draw a quick circle and a half to open the wheel.
+
+Hiraishin is a Chrome extension for desktop. Try every feature free for 14 days, then pay once.
+https://hiraishin.44san.com/
+
+#ChromeExtension #Productivity</pre>
+</section>
+
+<section id="series-all-ja" data-media="series" data-clip="all-ja" lang="ja">
+<h2>总片 · 日本語</h2>
+<p lang="zh-CN">62 秒，9:16。X 用主帖和跟帖，YouTube Shorts 等竖屏平台用标题和描述。</p>
+<pre data-label="主帖">Chromeのタブをマウスのひと振りで操作できる拡張機能「飛雷神」を作りました。
+
+Option / Altを押しながら
+↑↓ 見た順に戻る・進む
+↘ 直前のタブと行き来
+↙ 右側のタブを閉じる
+← + スクロール 離れたタブへ
+↖ 選んだ文章をAIへ
+
+14日間無料、その後は買い切り
+https://hiraishin.44san.com/ja/</pre>
+<pre data-label="跟帖">片手しか使えないときは、キーを押さずにマウスで円をすばやく1周半。ホイールが開くので、使いたい操作をクリックします。
+
+ホイールからタブをまとめて閉じるときは、先に個数を表示して確認します。各方向の操作は設定で変えられます。</pre>
+<pre data-label="短视频标题">Chromeのタブをマウスのひと振りで操作する拡張機能、主な機能5つ</pre>
+<pre data-label="短视频描述">Option / Alt を押しながらマウスを振り、キーを離すと実行します。
+
+1. タブを戻る・進む・行き来 ↑ ↓ ↘ 見た順にたどれます。直前のタブとの行き来もできます。
+2. 右側のタブを閉じる ↙ 個数を確認してから閉じます。
+3. 離れたタブへ一気に移動 ← + スクロール 移動先がタブバーで先にわかります。
+4. 選んだ文章をAIに送る ↖ ChatGPTとClaudeに対応しています。
+5. 片手なら、円をすばやく1周半描くだけでホイールが開きます。
+
+PC版Chromeの拡張機能「飛雷神 Hiraishin」です。全機能を14日間無料で試せます。その後は買い切りです。
+https://hiraishin.44san.com/ja/
+
+#Chrome拡張機能 #作業効率化</pre>
 </section>
 
 <section id="series-history" data-media="series" data-clip="history">
@@ -594,7 +667,7 @@ function show() {
   home.href = base;
   store.href = 'https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg?hl=' + (locale === 'zh' ? 'zh-CN' : locale);
   find('#research').href = (locale === 'zh' ? 'cn' : 'intl') + '/research.md';
-  find('#dy-policy').hidden = media !== 'job' && !clip;
+  find('#dy-policy').hidden = locale !== 'zh' || (media !== 'job' && !clip);
   const [terms,privacy,feedback] = document.querySelectorAll('aside .ref p:last-child a');
   terms.href = base + 'terms';
   privacy.href = base + 'privacy';

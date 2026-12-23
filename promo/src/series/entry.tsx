@@ -8,6 +8,11 @@ registerRoot(() => <>
     <Composition id={id} component={Film} durationInFrames={frames} width={1080} height={1920} fps={30} defaultProps={{id}}/>
     <Still id={'cover-' + id} component={Film} width={1080} height={1920} defaultProps={{id, cover: true}}/>
   </div>)}
-  <Composition id="all" component={AllInOne} durationInFrames={ALL_FRAMES} width={1080} height={1920} fps={30} defaultProps={{}}/>
-  <Still id="cover-all" component={AllInOne} width={1080} height={1920} defaultProps={{cover: true}}/>
+  {(['zh', 'en', 'ja'] as const).map((locale) => {
+    const id = locale === 'zh' ? 'all' : 'all-' + locale;
+    return <div key={id}>
+      <Composition id={id} component={AllInOne} durationInFrames={ALL_FRAMES} width={1080} height={1920} fps={30} defaultProps={{locale}}/>
+      <Still id={'cover-' + id} component={AllInOne} width={1080} height={1920} defaultProps={{locale, cover: true}}/>
+    </div>;
+  })}
 </>);

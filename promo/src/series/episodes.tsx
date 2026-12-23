@@ -3,22 +3,22 @@ import type {ReactNode} from 'react';
 import {useCurrentFrame} from 'remotion';
 import {ease, prog, pulse, track} from '../anim';
 import {DEAD_ZONE} from '../../../ui/overlay/Wheel';
+import {setLocale} from '../../../src/i18n.js';
 import {createHistory, findTarget, moveCursor, recordVisit} from '../../../src/history.js';
 import {Pointer, blue, ink} from '../cn/shared';
+import {COPY, type Copy, type EpisodeId, type Locale} from './copy';
 import {BrowserWindow, ConfirmCard, DIAL, Frame, GestureWheel, LIT, Ring, Soundtrack, TAB_Y, tabX, type Gesture, type Sound, type Step, type TabView} from './stage';
 
 type Point = [frame: number, x: number, y: number];
 interface View {tabs: TabView[]; page: number; select?: number; overlay?: ReactNode; keycap?: string | null; note?: string | null}
 interface Episode {
-  /** Line under the title on the cover; the first step when left out. */
-  coverText?: string;
   /** Frame of the music file to start on, so its last hit can land on the sign-off. */
   musicFrom?: number;
-  id: string; title: string; frames: number; steps: Step[]; brandAt: number; coverAt: number;
+  id: EpisodeId; frames: number; stepAt: number[]; brandAt: number; coverAt: number;
   points: Point[]; clicks: number[]; sounds: Sound[];
   /** Pointer path that is not a keyframe track (the drawn circle). */
   path?: (f: number) => {x: number; y: number} | null;
-  view: (f: number, px: number, py: number) => View;
+  view: (f: number, px: number, py: number, copy: Copy) => View;
 }
 
 export const COLORS = ['#4a7c73', '#7a64b8', '#e37c4e', '#3f7fb5', '#b8604f', '#5d8a3c', '#a0722b', '#4b5fc4', '#8a4f7d', '#2f8c86'];
@@ -43,13 +43,13 @@ function tabs(count: number, active: number, change: (n: number) => Partial<TabV
   }));
 }
 
-function Page({n, select = 0}: {n: number; select?: number}) {
+function Page({n, select = 0, page}: {n: number; select?: number; page: Copy['page']}) {
   const bar = (width: number, top: number) => <div style={{height: 22, width, borderRadius: 11, background: '#dfe2d6', marginTop: top}}/>;
   return <>
-    <div style={{fontSize: 34, fontWeight: 600, color: COLORS[n - 1], letterSpacing: 3}}>第 {n} 个标签页</div>
-    <div style={{fontSize: 66, fontWeight: 750, margin: '4px 0 26px', letterSpacing: -1}}>资料 {n}</div>
+    <div style={{fontSize: 34, fontWeight: 600, color: COLORS[n - 1], letterSpacing: 3}}>{page.tab(n)}</div>
+    <div style={{fontSize: 66, fontWeight: 750, margin: '4px 0 26px', letterSpacing: -1}}>{page.name(n)}</div>
     <div style={{fontSize: 38, fontWeight: 550, lineHeight: '64px'}}>
-      {['植物通过光合作用，', '把光能转化为化学能，', '储存在糖类中。'].map((line, i) => <div key={line}>
+      {page.text.map((line, i) => <div key={line}>
         <span style={{background: `linear-gradient(#99c6ff,#99c6ff) 0 50%/${prog(select * 3, i, i + 1) * 100}% 52px no-repeat`, padding: '6px 0'}}>{line}</span>
       </div>)}
     </div>
@@ -64,14 +64,14 @@ const held = (f: number, g: Gesture) => f >= g.down && f < g.up ? HOLD : null;
 const g1 = hold(52, 162);
 const CONFIRM = 224;
 const closeRight: Episode = {
-  id: 'close-right', title: '关闭右侧标签页', frames: 326, brandAt: 264, coverAt: 148,
-  steps: [[0, '右边一排，一次收起'], [44, '按住 Option / Alt\n动一下，轮盘出现'], [g1.slide - 2, '往左下甩 ↙\n选中「关闭右侧」'], [g1.up, '松开，先显示数量\n确认后再关闭'], [CONFIRM + 8, '当前页和左边的\n都会保留']],
+  id: 'close-right', frames: 326, brandAt: 264, coverAt: 148,
+  stepAt: [0, 44, g1.slide - 2, g1.up, CONFIRM + 8],
   points: [[0, 560, 1100], [44, CENTER.x, CENTER.y], ...flickPoints(g1, TARGET.downLeft), [CONFIRM - 18, 688, 1144], [CONFIRM + 14, 688, 1144], [264, 720, 1230]],
   clicks: [CONFIRM], sounds: [...flickSounds(g1), [CONFIRM + 4, 'swoosh', 4]],
-  view: (f, px, py) => ({
+  view: (f, px, py, copy) => ({
     tabs: tabs(10, 3, (n) => n > 3 ? {shown: 1 - ease.in(prog(f, CONFIRM + 4 + (10 - n) * 1.5, CONFIRM + 9 + (10 - n) * 1.5))} : {glow: pulse(f, CONFIRM + 18, 5, 12)}),
     page: 3, keycap: held(f, g1),
-    overlay: <><GestureWheel f={f} g={g1} px={px} py={py} rightCount={7}/><ConfirmCard f={f} from={g1.up} to={CONFIRM + 4} x={CENTER.x} y={CENTER.y} count={7}/></>,
+    overlay: <><GestureWheel f={f} g={g1} px={px} py={py} selectFirst={copy.selectFirst} rightCount={7}/><ConfirmCard f={f} from={g1.up} to={CONFIRM + 4} x={CENTER.x} y={CENTER.y} count={7}/></>,
   }),
 };
 
@@ -80,19 +80,19 @@ const g2 = hold(52, 290);
 const ROLL = 158;
 const SCROLLS = [170, 190, 210, 230];
 const jump: Episode = {
-  id: 'jump', title: '一次跳过多个标签', frames: 366, brandAt: 306, coverAt: 270,
-  steps: [[0, '不用一格一格切'], [44, '按住 Option / Alt\n动一下，轮盘出现'], [g2.slide - 2, '往左甩 ←\n选中「切到左侧」'], [ROLL, '滚动滚轮\n选要跳几个'], [244, '标签栏先高亮目标\n松开才跳过去']],
+  id: 'jump', frames: 366, brandAt: 306, coverAt: 270,
+  stepAt: [0, 44, g2.slide - 2, ROLL, 244],
   points: [[0, 560, 1100], [44, CENTER.x, CENTER.y], ...flickPoints(g2, TARGET.left), [330, 330, 1080]],
   clicks: [], sounds: [...flickSounds(g2), ...SCROLLS.map((at): Sound => [at, 'tick', 7])],
-  view: (f, px, py) => {
+  view: (f, px, py, copy) => {
     const scrolled = SCROLLS.filter((at) => f >= at).length;
     const target = 8 - 1 - scrolled, selecting = f >= g2.slide + LIT && f < g2.up;
     const roll = Math.max(0, ...SCROLLS.map((at) => f >= at ? 1 - prog(f, at, at + 10) : 0));
     return {
       tabs: tabs(10, f >= g2.up ? 3 : 8, (n) => ({preview: selecting && n === target, glow: f >= g2.up && n === 3 ? pulse(f, g2.up, 5, 12) : 0})),
-      page: f >= g2.up ? 3 : 8, keycap: held(f, g2) && (f >= ROLL ? HOLD + '  +  滚轮' : HOLD),
+      page: f >= g2.up ? 3 : 8, keycap: held(f, g2) && (f >= ROLL ? HOLD + '  +  ' + copy.scroll : HOLD),
       overlay: <>
-        <GestureWheel f={f} g={g2} px={px} py={py} offset={scrolled ? -1 - scrolled : null} scrollCue/>
+        <GestureWheel f={f} g={g2} px={px} py={py} selectFirst={copy.selectFirst} offset={scrolled ? -1 - scrolled : null} scrollCue/>
         {f >= ROLL && f < g2.up && <svg width={64} height={96} viewBox="0 0 64 96" style={{position: 'absolute', left: px + 46, top: py + 34}}>
           <rect x={5} y={5} width={54} height={86} rx={27} fill="#fffdf4" stroke={ink} strokeWidth={6}/>
           <rect x={27} y={20 + (1 - roll) * 8} width={10} height={24} rx={5} fill={blue}/>
@@ -105,15 +105,15 @@ const jump: Episode = {
 // 3 · Send the selection to AI. The chat page itself is never drawn (docs/store-assets/README.md).
 const g3 = hold(80, 190);
 const send: Episode = {
-  id: 'send-ai', title: '选中文字，发给 AI', coverText: '不用复制粘贴', frames: 334, brandAt: 272, coverAt: 176,
-  steps: [[0, '先选中一段文字'], [72, '按住 Option / Alt\n动一下，轮盘出现'], [g3.slide - 2, '往左上甩 ↖\n选中「发送到 ChatGPT」'], [g3.up, '松开就发送\n不用复制粘贴'], [252, 'ChatGPT 和 Claude\n都支持']],
+  id: 'send-ai', frames: 334, brandAt: 272, coverAt: 176,
+  stepAt: [0, 72, g3.slide - 2, g3.up, 252],
   points: [[0, 300, 1130], [12, 104, 906], [14, 104, 906], [28, 440, 906], [36, 440, 970], [48, 374, 1034], [54, 374, 1034], [74, CENTER.x, CENTER.y], ...flickPoints(g3, TARGET.upLeft), [234, 420, 1130]],
   clicks: [14], sounds: [...flickSounds(g3), [204, 'ding', 5]],
-  view: (f, px, py) => ({
+  view: (f, px, py, copy) => ({
     tabs: [...tabs(6, 4), {key: 'ai', color: ink, slot: 6, shown: track(f, [[200, 0], [207, 1, ease.outOver]]), glow: pulse(f, 208, 5, 12),
       glyph: <text x={21} y={28} textAnchor="middle" fontSize={19} fontWeight={750} fill="white">CG</text>}],
-    page: 4, select: prog(f, 14, 48), keycap: held(f, g3), note: f >= g3.up ? '图中已开启「发送后返回来源页」' : null,
-    overlay: <GestureWheel f={f} g={g3} px={px} py={py} selected/>,
+    page: 4, select: prog(f, 14, 48), keycap: held(f, g3), note: f >= g3.up ? copy.returns : null,
+    overlay: <GestureWheel f={f} g={g3} px={px} py={py} selectFirst={copy.selectFirst} selected/>,
   }),
 };
 
@@ -128,19 +128,19 @@ const onCircle = (k: number) => {
   return {x: CENTER.x - RADIUS + RADIUS * Math.cos(a), y: CENTER.y + RADIUS * Math.sin(a)};
 };
 const circle: Episode = {
-  id: 'circle', title: '单手画圈，召出轮盘', frames: 306, brandAt: 246, coverAt: 156,
-  steps: [[0, '不用按键盘'], [40, '鼠标快速画一圈半\n轮盘就会出现'], [g4.slide - 2, '移到「切回上一 Tab」\n点一下执行'], [194, '默认开启\n可在设置里关闭']],
+  id: 'circle', frames: 306, brandAt: 246, coverAt: 156,
+  stepAt: [0, 40, g4.slide - 2, 194],
   points: [[0, 560, 1130], [38, onCircle(0).x, onCircle(0).y], [DRAW[0], onCircle(0).x, onCircle(0).y], [DRAW[0] + 0.01, CENTER.x, CENTER.y], [g4.slide, CENTER.x, CENTER.y], [g4.slide + 14, TARGET.downRight.x, TARGET.downRight.y], [RUN + 14, TARGET.downRight.x, TARGET.downRight.y], [226, 690, 1240]],
   path: (f) => f >= DRAW[0] && f < DRAW[1] ? onCircle(prog(f, ...DRAW)) : null,
   clicks: [RUN], sounds: [[DRAW[0], 'flick', 2], [DRAW[1], 'pop', 4], [g4.slide, 'flick', 1]],
-  view: (f, px, py) => {
+  view: (f, px, py, copy) => {
     const end = prog(f, ...DRAW), fade = 1 - prog(f, DRAW[1], DRAW[1] + 10);
     const trail = Array.from({length: 61}, (_, i) => onCircle(end * i / 60)).map((p) => `${p.x},${p.y}`).join(' ');
     return {
       tabs: tabs(10, f >= RUN ? 2 : 7, (n) => ({preview: n === 2 && f >= g4.slide + LIT && f < RUN, glow: n === 2 ? pulse(f, RUN, 5, 12) : 0})),
       page: f >= RUN ? 2 : 7,
       overlay: <>
-        <GestureWheel f={f} g={g4} px={px} py={py} hint="click"/>
+        <GestureWheel f={f} g={g4} px={px} py={py} selectFirst={copy.selectFirst} hint="click"/>
         {f >= DRAW[0] && fade > 0 && <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0, opacity: fade}}>
           <polyline points={trail} fill="none" stroke={blue} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round"/>
         </svg>}
@@ -170,13 +170,12 @@ for (const {g, action} of MOVES) {
   }
 }
 const history: Episode = {
-  id: 'history', title: '后退、前进、来回切', coverText: '按看过的顺序走', frames: 626, brandAt: 562, coverAt: 184, musicFrom: 379,
-  steps: [[0, '依次看了 2、7、4'], [84, '按住 Option / Alt'], [back.slide - 2, '往上甩 ↑ 后退'], [again.down - 4, '再甩一次，再退一页'], [ahead.down - 4, '往下甩 ↓ 前进'],
-    [toggle.down - 4, '往右下甩 ↘\n切回上一 Tab'], [toggleBack.down - 4, '再甩一次\n两页来回切']],
+  id: 'history', frames: 626, brandAt: 562, coverAt: 184, musicFrom: 379,
+  stepAt: [0, 84, back.slide - 2, again.down - 4, ahead.down - 4, toggle.down - 4, toggleBack.down - 4],
   points: [[0, 560, 960], [VISITS[1][0] - 4, tabX(6), TAB_Y + 8], [VISITS[1][0] + 8, tabX(6), TAB_Y + 8], [VISITS[2][0] - 4, tabX(3), TAB_Y + 8], [VISITS[2][0] + 8, tabX(3), TAB_Y + 8], [88, CENTER.x, CENTER.y],
     ...MOVES.flatMap(({g, to}) => flickPoints(g, to, 6)), [590, 690, 1240]],
   clicks: [VISITS[1][0], VISITS[2][0]], sounds: MOVES.flatMap(({g}) => flickSounds(g)),
-  view: (f, px, py) => {
+  view: (f, px, py, copy) => {
     const now = stops.filter(({at}) => f >= at).length - 1, stop = stops[now];
     const move = MOVES.find(({g}) => f >= g.open && f < g.up);
     const lit = move && Math.hypot(px - CENTER.x, py - CENTER.y) >= DEAD_ZONE * DIAL;
@@ -185,9 +184,9 @@ const history: Episode = {
       tabs: tabs(10, stop.tab, (n) => ({preview: Boolean(lit) && n === stops[now + 1].tab, glow: n === stop.tab && now > 2 ? pulse(f, stop.at, 5, 12) : 0})),
       page: stop.tab, keycap: MOVES.some(({g}) => held(f, g)) ? HOLD : null,
       overlay: <>
-        {MOVES.map(({g, action}) => <GestureWheel key={g.down} f={f} g={g} px={px} py={py} scrollCue={action !== 'previous'}/>)}
+        {MOVES.map(({g, action}) => <GestureWheel key={g.down} f={f} g={g} px={px} py={py} selectFirst={copy.selectFirst} scrollCue={action !== 'previous'}/>)}
         {trail > 0 && <div style={{position: 'absolute', top: 412, left: 74, display: 'flex', alignItems: 'center', gap: 16, opacity: trail, fontSize: 34, fontWeight: 600, color: '#44504a'}}>
-          看过的顺序
+          {copy.seen}
           {stop.entries.map((n, i) => {
             const here = i === stop.cursor;
             return <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16}}>
@@ -204,27 +203,38 @@ const history: Episode = {
 
 export const episodes = [closeRight, jump, send, circle, history];
 
-export const soundsOf = (e: Episode): Sound[] => [...e.steps.map(([at]): Sound => [at, 'text']), ...e.clicks.map((at): Sound => [at, 'click']), ...e.sounds];
+export const soundsOf = (e: Episode): Sound[] => [...e.stepAt.map((at): Sound => [at, 'text']), ...e.clicks.map((at): Sound => [at, 'click']), ...e.sounds];
 
-/** One frame of an episode. `cover` shows its key frame under that text; `title` overrides the name. */
-export function Scene({e, f, brandAt = e.brandAt, title = e.title, cover = null}: {e: Episode; f: number; brandAt?: number; title?: string; cover?: string | null}) {
+/** The words for a locale; also points the product's own dictionaries at it. */
+export const useCopy = (locale: Locale) => {
+  setLocale(locale, {labelDocument: false});
+  return COPY[locale];
+};
+const stepsOf = (e: Episode, copy: Copy): Step[] => e.stepAt.map((at, i) => [at, copy.episodes[e.id].steps[i]]);
+
+/** One frame of an episode. `cover` shows its key frame under that text; `title` overrides the name;
+ *  `settled` has the first line already there instead of fading up. */
+export function Scene({e, copy, f, brandAt = e.brandAt, title = copy.episodes[e.id].title, cover = null, settled = false}: {
+  e: Episode; copy: Copy; f: number; brandAt?: number; title?: string; cover?: string | null; settled?: boolean;
+}) {
   const {x, y} = e.path?.(f) ?? {x: track(f, e.points.map(([at, px]) => [at, px])), y: track(f, e.points.map(([at, , py]) => [at, py]))};
   const click = Math.max(0, ...e.clicks.map((at) => pulse(f, at, 2, 5)));
-  const view = e.view(f, x, y);
-  return <Frame f={f} title={title} steps={e.steps} keycap={view.keycap} note={view.note} brandAt={brandAt} cover={cover}>
-    <BrowserWindow tabs={view.tabs} path={'资料　/　资料 ' + view.page}><Page n={view.page} select={view.select}/></BrowserWindow>
+  const view = e.view(f, x, y, copy);
+  const steps = stepsOf(e, copy).map(([at, text], i): Step => [settled && !i ? -99 : at, text]);
+  return <Frame copy={copy} f={f} title={title} steps={steps} keycap={view.keycap} note={view.note} brandAt={brandAt} cover={cover}>
+    <BrowserWindow tabs={view.tabs} path={copy.page.path(view.page)} sample={copy.page.sample}><Page n={view.page} select={view.select} page={copy.page}/></BrowserWindow>
     {view.overlay}
     <Ring x={x} y={y} power={click}/>
     <Pointer x={x} y={y} press={click}/>
   </Frame>;
 }
 
-export function Film({id, cover = false}: {id: string; cover?: boolean}) {
-  const now = useCurrentFrame();
+export function Film({id, cover = false}: {id: EpisodeId; cover?: boolean}) {
+  const now = useCurrentFrame(), copy = useCopy('zh');
   const e = episodes.find((episode) => episode.id === id)!;
-  if (cover) return <Scene e={e} f={e.coverAt} cover={e.coverText ?? e.steps[0][1]}/>;
+  if (cover) return <Scene e={e} copy={copy} f={e.coverAt} cover={copy.episodes[id].cover ?? copy.episodes[id].steps[0]}/>;
   return <>
-    <Scene e={e} f={now}/>
+    <Scene e={e} copy={copy} f={now}/>
     <Soundtrack frames={e.frames} from={e.musicFrom} sounds={soundsOf(e)}/>
   </>;
 }

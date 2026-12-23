@@ -1,11 +1,11 @@
 #!/bin/bash
-# Feature shorts. bash promo/src/series/render.sh [id ...]   (no id: all of them; "all" is the five in one film)
+# Feature shorts. bash promo/src/series/render.sh [id ...]   (no id: all of them; "all", "all-en", "all-ja" are the five in one film)
 # → docs/launch/series/<id>.mp4 and <id>-cover.png
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export out=../docs/launch/series bin=./node_modules/.bin/remotion site=out/series/bundle
 mkdir -p "$out" out/series
-[[ $# -gt 0 ]] || set -- close-right jump send-ai circle history all
+[[ $# -gt 0 ]] || set -- close-right jump send-ai circle history all all-en all-ja
 # Bundle once, then render two at a time from it.
 "$bin" bundle src/series/entry.tsx --out-dir "$site" --log=error > /dev/null
 one() {

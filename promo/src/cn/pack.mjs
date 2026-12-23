@@ -10,7 +10,8 @@ process.chdir(fileURLToPath(new URL('../../../', import.meta.url)));
 const launch = 'docs/launch';
 const episodes = ['all', 'history', 'close-right', 'jump', 'send-ai', 'circle'];
 const cn = ['xiaohongshu-douyin', ...episodes.map(id => 'series-' + id), 'replies'];
-const international = ['x-en','x-ja','reddit'];
+const films = ['all-en', 'all-ja'];
+const international = ['x-en','x-ja','reddit', ...films.map(id => 'series-' + id)];
 const source = readFileSync(join(launch, 'index.html'), 'utf8');
 const sectionPattern = /<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g;
 const labels = {
@@ -20,7 +21,7 @@ const labels = {
   '发送给 AI': 'ai', 画圈没反应: 'circle', 收集反馈: 'feedback', 主帖: 'post', 跟帖: 'reply',
   评论: 'comment', 首条评论: 'comment', 产品链接: 'website', 视频链接: 'video',
   短视频标题: 'short-title', 短视频描述: 'short-description', 视频文字说明: 'transcript',
-  和分屏的区别: 'split-view', 能自动对比吗: 'specs', 怎么试用: 'trial',
+  'X 主帖': 'x-post', 和分屏的区别: 'split-view', 能自动对比吗: 'specs', 怎么试用: 'trial',
   能自动看日程吗: 'calendar', 能固定两个页面吗: 'two-tabs',
 };
 
@@ -41,10 +42,10 @@ function assemble(tmp, name, sections) {
     for (const f of ['job.mp4', 'job-cover.png', 'research.md']) {
       copyFileSync(join(launch, 'cn', f), join(out, 'cn', f));
     }
-    mkdirSync(join(out, 'series'));
-    for (const id of episodes) for (const f of [id + '.mp4', id + '-cover.png']) {
-      copyFileSync(join(launch, 'series', f), join(out, 'series', f));
-    }
+  }
+  mkdirSync(join(out, 'series'));
+  for (const id of [...(sections === international ? [] : episodes), ...(sections === cn ? [] : films)]) {
+    for (const f of [id + '.mp4', id + '-cover.png']) copyFileSync(join(launch, 'series', f), join(out, 'series', f));
   }
   if (sections !== cn) {
     mkdirSync(join(out,'intl'));
@@ -74,7 +75,8 @@ function assemble(tmp, name, sections) {
     let i = 0;
     for (const [, label, text] of section.matchAll(/<pre data-label="([^"]+)">([\s\S]+?)<\/pre>/g)) {
       assert(!/[<>]|&\w+;|TODO/.test(text), 'Expected plain text in ' + id);
-      if (['x-en','x-ja'].includes(id) && !label.startsWith('短视频') && label !== '视频文字说明') {
+      if ((['x-en','x-ja'].includes(id) && !label.startsWith('短视频') && label !== '视频文字说明')
+        || (id.startsWith('series-all') && ['主帖', '跟帖', 'X 主帖'].includes(label))) {
         const post = text.replace(/https:\/\/\S+/g, '.'.repeat(23));
         const weight = [...post].reduce((n,c) => n + (c.codePointAt(0) <= 0x10ff ? 1 : 2),0);
         assert(weight <= 280, id + ' ' + label + ' too long: ' + weight);

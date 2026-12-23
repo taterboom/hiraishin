@@ -3,17 +3,17 @@
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {ease, prog} from '../anim';
 import {ink} from '../cn/shared';
-import {COLORS, Scene, episodes, soundsOf} from './episodes';
-import {Frame, Soundtrack, type Sound, type Step} from './stage';
+import type {Copy, Locale} from './copy';
+import {COLORS, Scene, episodes, soundsOf, useCopy} from './episodes';
+import {Frame, Soundtrack, type Sound} from './stage';
 
-const TITLE = 'Chrome 标签页轮盘', LINE = '5 个主要功能';
-const ORDER = [['history', '↑ ↓ ↘'], ['close-right', '↙'], ['jump', '← + 滚轮'], ['send-ai', '↖'], ['circle', '画一圈半']] as const;
+const ORDER = ['history', 'close-right', 'jump', 'send-ai', 'circle'] as const;
 
 /** Frames a demo waits while it slides in, and keeps running after its own last step. */
 const SLIDE = 12, WAIT = 8, TAIL = 6;
 const OPEN = 56, CLOSE = 84;
 let next = OPEN;
-const parts = ORDER.map(([id]) => {
+const parts = ORDER.map((id) => {
   const e = episodes.find((episode) => episode.id === id)!;
   const from = next;
   next += WAIT + e.brandAt + TAIL;
@@ -25,9 +25,6 @@ const HIT = 1776;
 if (END !== HIT) throw new Error(`Sign-off at ${END}, music hit at ${HIT}`);
 export const ALL_FRAMES = END + CLOSE;
 
-/** The first line is already there when a demo slides in, instead of fading up after it. */
-const settled = (e: (typeof episodes)[number]) => ({...e, steps: e.steps.map(([at, text], i): Step => [i ? at : -99, text])});
-
 const rowAt = (i: number) => 6 + i * 5;
 const sounds: Sound[] = [
   [0, 'text'], ...ORDER.map((_, i): Sound => [rowAt(i), 'tick', 5]),
@@ -35,14 +32,14 @@ const sounds: Sound[] = [
   [END, 'swoosh', 4],
 ];
 
-function List({f, closing}: {f: number; closing: boolean}) {
-  return <Frame f={closing ? 99 : f} title={TITLE} steps={[[0, LINE]]} brandAt={closing ? 0 : Infinity} cover={null}>
-    {ORDER.map(([id, gesture], i) => {
+function List({copy, f, closing}: {copy: Copy; f: number; closing: boolean}) {
+  return <Frame copy={copy} f={closing ? 99 : f} title={copy.all.title} steps={[[0, copy.all.line]]} brandAt={closing ? 0 : Infinity} cover={null}>
+    {ORDER.map((id, i) => {
       const shown = closing ? 1 : ease.out(prog(f, rowAt(i), rowAt(i) + 8));
       return <div key={id} style={{position: 'absolute', left: 70, width: 852, top: 484 + i * 162, height: 130, display: 'flex', alignItems: 'center', gap: 28, opacity: shown, transform: `translateY(${(1 - shown) * 18}px)`, color: ink}}>
         <span style={{width: 84, height: 84, flex: 'none', display: 'grid', placeItems: 'center', borderRadius: 22, background: COLORS[i], color: 'white', fontSize: 48, fontWeight: 750}}>{i + 1}</span>
-        <div><div style={{fontSize: 62, fontWeight: 700, letterSpacing: -1, lineHeight: 1.2}}>{episodes.find((e) => e.id === id)!.title}</div>
-          <div style={{fontSize: 44, fontWeight: 600, color: '#44504a', lineHeight: 1.25}}>{gesture}</div></div>
+        <div><div style={{fontSize: 62, fontWeight: 700, letterSpacing: -1, lineHeight: 1.2}}>{copy.episodes[id].title}</div>
+          <div style={{fontSize: 44, fontWeight: 600, color: '#44504a', lineHeight: 1.25}}>{copy.episodes[id].gesture}</div></div>
       </div>;
     })}
   </Frame>;
@@ -55,13 +52,13 @@ const Progress = ({f}: {f: number}) => <div style={{position: 'absolute', top: 1
   </div>)}
 </div>;
 
-export function AllInOne({cover = false}: {cover?: boolean}) {
-  const f = useCurrentFrame();
-  if (cover) return <Scene e={episodes[0]} f={episodes[0].coverAt} title={TITLE} cover={LINE}/>;
+export function AllInOne({locale, cover = false}: {locale: Locale; cover?: boolean}) {
+  const f = useCurrentFrame(), copy = useCopy(locale);
+  if (cover) return <Scene e={episodes[0]} copy={copy} f={episodes[0].coverAt} title={copy.all.title} cover={copy.all.line}/>;
   const layers = [
-    {from: 0, to: OPEN, node: <List f={f} closing={false}/>},
-    ...parts.map(({e, from, to}) => ({from, to, node: <Scene e={settled(e)} f={Math.max(0, f - from - WAIT)} brandAt={Infinity}/>})),
-    {from: END, to: Infinity, node: <List f={f} closing/>},
+    {from: 0, to: OPEN, node: <List copy={copy} f={f} closing={false}/>},
+    ...parts.map(({e, from, to}) => ({from, to, node: <Scene e={e} copy={copy} settled f={Math.max(0, f - from - WAIT)} brandAt={Infinity}/>})),
+    {from: END, to: Infinity, node: <List copy={copy} f={f} closing/>},
   ];
   const slide = (at: number) => ease.out(prog(f, at, at + SLIDE));
   return <AbsoluteFill>

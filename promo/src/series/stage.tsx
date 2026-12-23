@@ -7,7 +7,8 @@ import {Confirmation} from '../../../ui/overlay/Confirmation';
 import {t} from '../../../src/i18n.js';
 import {ease, prog, track} from '../anim';
 import {COMPASS, actionInfo} from '../actions';
-import {Mark, blue, font, ink, lemon, paper} from '../cn/shared';
+import {Mark, blue, ink, lemon, paper} from '../cn/shared';
+import type {Copy} from './copy';
 import levels from './levels.json';
 
 export const FPS = 30;
@@ -32,7 +33,7 @@ export interface TabView {
   active?: boolean; preview?: boolean; glow?: number;
 }
 
-export function BrowserWindow({tabs, path, children}: {tabs: TabView[]; path: string; children: ReactNode}) {
+export function BrowserWindow({tabs, path, sample, children}: {tabs: TabView[]; path: string; sample: string; children: ReactNode}) {
   return <div style={{position: 'absolute', ...WIN, borderRadius: 34, border: '5px solid ' + ink, background: paper, overflow: 'hidden', boxShadow: '12px 16px 0 ' + ink, boxSizing: 'content-box'}}>
     <div style={{position: 'relative', overflow: 'hidden', height: STRIP.height, background: '#c5ccc8', borderBottom: '3px solid ' + ink}}>
       {tabs.map((tab) => tab.shown > 0 && <div key={tab.key} style={{
@@ -47,7 +48,7 @@ export function BrowserWindow({tabs, path, children}: {tabs: TabView[]; path: st
       </div>)}
     </div>
     <div style={{display: 'flex', alignItems: 'center', height: 76, fontSize: 30, padding: '0 36px', color: '#52615d', gap: 32, background: '#eef1ed', letterSpacing: 1}}>
-      <span style={{fontSize: 38}}>←　→</span><span style={{flex: 1}}>{path}</span><span style={{fontSize: 26}}>示例页面</span>
+      <span style={{fontSize: 38}}>←　→</span><span style={{flex: 1}}>{path}</span><span style={{fontSize: 26}}>{sample}</span>
     </div>
     <div style={{position: 'relative', padding: '40px 52px 0', color: ink}}>{children}</div>
   </div>;
@@ -61,9 +62,9 @@ export const LIT = 6;
 
 /** The product's wheel. Which sector lights up comes from the pointer, through the product's own
  *  hit test, so a badly placed keyframe shows up as the wrong sector instead of being papered over. */
-export function GestureWheel({f, g, px, py, hint = 'release', selected = false, rightCount, offset = null, scrollCue = false}: {
+export function GestureWheel({f, g, px, py, hint = 'release', selected = false, rightCount, offset = null, scrollCue = false, selectFirst = ''}: {
   hint?: 'release' | 'click'; selected?: boolean;
-  f: number; g: Gesture; px: number; py: number; rightCount?: number; offset?: number | null; scrollCue?: boolean;
+  f: number; g: Gesture; px: number; py: number; rightCount?: number; offset?: number | null; scrollCue?: boolean; selectFirst?: string;
 }) {
   if (f < g.open || f >= g.up) return null;
   const hintAt = g.slide + LIT + (HINT_DELAY / 1000) * FPS;
@@ -73,7 +74,7 @@ export function GestureWheel({f, g, px, py, hint = 'release', selected = false, 
     <Wheel position={{left: 200, top: 200}} slots={COMPASS.map(actionInfo)}
       activeIndex={sectorAt((px - g.x) / DIAL, (py - g.y) / DIAL, 8)} hint={t('overlay.hint.' + hint)} rightCount={rightCount}
       offset={offset} showHint={f >= hintAt} scrollCue={scrollCue && f >= hintAt}
-      unavailable={(a) => a.requiresSelection && !selected ? '请先选择文字' : ''}/>
+      unavailable={(a) => a.requiresSelection && !selected ? selectFirst : ''}/>
   </div>;
 }
 
@@ -92,25 +93,25 @@ export function Ring({x, y, power}: {x: number; y: number; power: number}) {
 }
 
 /** Feature name, current step, key cap or note, and the sign-off around the window. */
-export function Frame({f, title, steps, keycap, note, brandAt, cover, children}: {
-  f: number; title: string; steps: Step[]; keycap?: string | null; note?: string | null; brandAt: number; cover: string | null; children: ReactNode;
+export function Frame({copy, f, title, steps, keycap, note, brandAt, cover, children}: {
+  copy: Copy; f: number; title: string; steps: Step[]; keycap?: string | null; note?: string | null; brandAt: number; cover: string | null; children: ReactNode;
 }) {
   const [start, text] = cover ? [0, cover] : steps.filter(([at]) => at <= f).at(-1)!;
   const brand = cover !== null || f >= brandAt;
   const under = {position: 'absolute', top: 1400, left: 48, width: 874, textAlign: 'center'} as const;
-  return <AbsoluteFill lang="zh-CN" style={{fontFamily: font, background: '#f6f1df', color: ink, overflow: 'hidden'}}>
+  return <AbsoluteFill lang={copy.lang} style={{fontFamily: copy.font, background: '#f6f1df', color: ink, overflow: 'hidden'}}>
     <AbsoluteFill style={{background: 'radial-gradient(#3c393523 1.8px, transparent 2px)', backgroundSize: '26px 26px'}}/>
     {children}
-    <div style={{position: 'absolute', top: 178, left: 70, fontWeight: 760, whiteSpace: 'pre', letterSpacing: -2, WebkitTextStroke: '2px'}}>
-      <div style={{fontSize: 92, lineHeight: 1.2}}>{title}</div>
-      <div style={{fontSize: 72, lineHeight: 1.22, color: blue, marginTop: 10, transformOrigin: 'left top', opacity: cover ? 1 : prog(f, start - 1, start + 3), transform: `translateY(${cover ? 0 : (1 - ease.out(prog(f, start, start + 7))) * 14}px)`}}>{text}</div>
+    <div style={{position: 'absolute', top: 178, left: 70, fontWeight: copy.bold[0], whiteSpace: 'pre', letterSpacing: -2, WebkitTextStroke: copy.bold[1] + 'px'}}>
+      <div style={{fontSize: copy.size[0], lineHeight: 110 / copy.size[0]}}>{title}</div>
+      <div style={{fontSize: copy.size[1], lineHeight: 1.22, color: blue, marginTop: 10, transformOrigin: 'left top', opacity: cover ? 1 : prog(f, start - 1, start + 3), transform: `translateY(${cover ? 0 : (1 - ease.out(prog(f, start, start + 7))) * 14}px)`}}>{text}</div>
     </div>
     {!brand && keycap && <div style={{...under, fontSize: 53}}>
       <span style={{display: 'inline-block', fontWeight: 700, border: '4px solid ' + ink, padding: '9px 32px', borderRadius: 18, background: lemon, boxShadow: '0 8px 0 ' + ink}}>{keycap}</span>
     </div>}
     {!brand && !keycap && note && <div style={{...under, fontSize: 36, fontWeight: 550, color: '#44504a', paddingTop: 16}}>{note}</div>}
     {brand && <div style={{position: 'absolute', top: 1392, left: 82, display: 'flex', alignItems: 'center', gap: 23, opacity: cover ? 1 : prog(f, brandAt, brandAt + 5)}}>
-      <Mark size={102}/><div style={{fontSize: 46, fontWeight: 670}}>飛雷神 Hiraishin<div style={{fontSize: 32, fontWeight: 500}}>电脑 Chrome 扩展</div></div>
+      <Mark size={102}/><div style={{fontSize: 46, fontWeight: 670}}>{copy.brand[0]}<div style={{fontSize: 32, fontWeight: 500}}>{copy.brand[1]}</div></div>
     </div>}
   </AbsoluteFill>;
 }
