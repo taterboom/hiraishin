@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飛雷神 · 多语言发布素材</title>
+<link rel="icon" href="../../icons/mark.svg">
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f6f6ef; color: #1c3026; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif }
+  .wrap { max-width: 1330px; margin: auto; padding: 0 clamp(18px,4vw,58px) }
+  header { background: #17281f; color: #fffdf4 }
+  header .wrap, .bar, .links { display: flex; align-items: center; gap: 16px }
+  header .wrap { min-height: 88px }
+  h1, h2, p, pre, figure { margin: 0 }
+  h1 { font-size: 24px; letter-spacing: -.6px }
+  h1 small { margin-left: 9px; font-size: 16px; letter-spacing: 2px }
+  .links { margin-left: auto; font-size: 14px }
+  a { color: #345e43; text-underline-offset: 4px }
+  header a { color: #ffe093; text-decoration: none }
+  a:hover { text-decoration: underline }
+  .layout { display: grid; grid-template-columns: 178px minmax(0,1fr) minmax(300px,34%); gap: clamp(20px,3vw,50px); align-items: start; padding-block: 42px }
+  nav, aside { position: sticky; top: 20px }
+  nav a { display: block; border-radius: 8px; text-decoration: none; color: #425349; padding: 9px 14px; margin: 3px 0; font-size: 15px; font-weight: 520 }
+  nav a[aria-current] { color: #fcf9f1; background: #263d31; font-weight: 650 }
+  nav a[aria-current]::after { content: '●'; float: right; color: #ffda80; font-size: 12px; margin-top: 3px }
+  .caption { font-size: 13px; letter-spacing: .12em; color: #607064; font-weight: 600 }
+  nav .caption { padding: 0 14px 9px }
+  h2 { font-size: 32px; letter-spacing: -.4px; line-height: 1.25 }
+  section > p, figcaption, aside p { color: #536658; margin: 9px 0 22px; font-size: 14px }
+  .bar { justify-content: space-between; margin-bottom: 12px; color: #4d6453; font-size: 14px; font-weight: 600 }
+  button { cursor: pointer; background: #ffda80; color: #1b2b22; border: 0; border-radius: 7px; padding: 7px 15px; font: inherit; line-height: 1.5 }
+  button:hover { background: #f6ca63 }
+  button.done { background: #e3eddc }
+  article { padding: 20px 24px 24px; margin-bottom: 18px; border: 1px solid #e1e4d8; border-radius: 14px; background: #fff; box-shadow: 0 3px 12px #1d2e2005 }
+  pre { font: inherit; line-height: 1.78; white-space: pre-wrap; overflow-wrap: anywhere }
+  video, figure img { display: block; width: 100%; height: auto; background: #16211c; border-radius: 9px }
+  video { aspect-ratio: 16/9 }
+  figure { margin-top: 14px }
+  .gallery { display: flex; gap: 8px }
+  .gallery a { flex: 1; text-align: center; font-size: 13px }
+  .gallery img { margin-bottom: 8px; aspect-ratio: 3/4 }
+  #movie .gallery img { aspect-ratio: 8/5 }
+  aside .ref { border-top: 1px solid #d9dfd3; padding-top: 20px; margin-top: 32px }
+  aside p { margin: 6px 0 14px }
+  :focus-visible { outline: 3px solid #a78731; outline-offset: 4px }
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0,1fr) minmax(252px,36%); padding-top: 22px }
+    nav { grid-column: 1/-1; position: static; display: flex; flex-wrap: wrap; gap: 4px }
+    nav a { margin: 0; padding: 6px 10px; font-size: 14px }
+    nav .caption, nav a[aria-current]::after { display: none }
+  }
+  @media (max-width: 720px) {
+    .layout { display: flex; flex-direction: column; gap: 20px }
+    header .wrap { min-height: 70px; gap: 10px }
+    header img { width: 32px; height: 32px }
+    h1 { font-size: 20px } h1 small { display: none } h2 { font-size: 26px }
+    article { padding: 16px 18px } main, aside { width: 100%; position: static }
+    nav a { padding: 5px 8px }
+  }
+
+  #job video, #series video { aspect-ratio: 9/16; width: auto; max-width: 100%; max-height: 57vh; margin: auto }
+  #intl { text-align: center }
+  #intl video { width: auto; max-width: 100%; max-height: 54vh; margin: auto; aspect-ratio: 4/5; box-shadow: 0 3px 15px #15252117 }
+  #intl .ratios { display: flex; justify-content: center; gap: 6px; padding-bottom: 15px }
+  #intl button { font-size: 13px; padding: 7px 12px; color: #355346; background: #e9ede5; font-weight: 600 }
+  #intl button[aria-pressed=true] { color: #142a1c; background: #ffda80 }
+  #intl figcaption { margin: 12px 0 4px; font-size: 14px }
+  #format { font-size: 13px; margin-top: 4px }
+  section[lang=en] pre { line-height: 1.58 }
+  section[lang=ja] pre { line-break: strict; font-feature-settings: 'palt' }
+  #job figcaption, #series figcaption { text-align: center; font-size: 13px }
+  details { margin: 14px 0 } summary { cursor: pointer; font-weight: 600; margin-bottom: 14px }
+  details p { color: #546154; font-size: 14px }
+  aside { max-height: calc(100vh - 38px); overflow: auto; padding: 0 3px 3px }
+  aside .ref { margin-top: 18px; padding-top: 14px }
+  nav a { line-height: 1.45; font-size: 14px }
+  @media (max-width: 720px) {
+    aside { display: contents }
+    #assets, aside .ref { width: 100% }
+    #assets { order: 1 }
+    main { order: 2 }
+    aside .ref { order: 3; margin-top: 0 }
+    #assets .caption { display: none }
+    figure, figcaption { margin-block: 0 }
+    figcaption { padding-top: 12px }
+    nav details { margin: 0 0 0 5px; align-self: center; font-size: 14px }
+    nav details summary { margin: 0 }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <img width="44" height="44" src="../../icons/mark.svg" alt="">
+  <h1>Hiraishin <small>飛雷神 · 发布素材</small></h1>
+  <div class="links"><a href="https://hiraishin.44san.com/zh/">官网 ↗</a><a href="https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg?hl=zh-CN">商店 ↗</a></div>
+</div></header>
+<div class="wrap layout">
+<nav aria-label="选择发布稿"><div class="caption">发布文案</div></nav>
+<main>
+<section id="x-en" data-media="intl" lang="en">
+<h2>X · English</h2>
+<p lang="zh-CN">英文首发 · 12 月 21 日 · 10.4 秒。X 配 4:5 视频。主帖让人先看供电这一行，跟帖再解释怎么切页。</p>
+<pre data-label="主帖">U2721DE vs U2722DE. One digit apart, five tabs apart.
+
+Watch the USB-C row. I built Hiraishin for Chrome so I can flip back to the last tab I used without hunting for it.
+
+14 days free, then a one-time purchase.
+https://hiraishin.44san.com/</pre>
+<pre data-label="跟帖">Try it with two tabs in the same Chrome window. Visit one, then the other.
+
+Hold Option on Mac or Alt on Windows or Linux. Flick your mouse down and to the right, then release the key. Repeat to switch back.</pre>
+<details><summary lang="zh-CN">竖屏短视频 · 标题和作品描述</summary>
+<pre data-label="短视频标题">Which monitor had 90W USB-C? A quick way back to the last Chrome tab</pre>
+<pre data-label="短视频描述">Look at the USB-C power delivery row. Both screens are 2560 × 1440 at 60 Hz. The U2721DE supplies 65 W and the U2722DE supplies 90 W.
+
+I made Hiraishin to jump back to the tab I just used. Hold Option / Alt, flick down and right, then release. The tabs can be anywhere in the same Chrome window.
+
+Animated demo with sample pages. Hiraishin is a desktop Chrome extension. Try all features free for 14 days, then pay once.
+https://hiraishin.44san.com/
+
+#ChromeExtension #USBC</pre>
+</details>
+<details><summary lang="zh-CN">评论回复与视频文字说明</summary>
+<pre data-label="和分屏的区别">Split view works well for a longer comparison. For a quick check like this one, the gesture lets me keep both pages at full width.</pre>
+<pre data-label="能自动对比吗">I made the sample pages using Dell’s published specs. The wheel just switches tabs. It doesn’t read the specs or pick a monitor for you.</pre>
+<pre data-label="怎么试用">After installing, try the gesture on a regular web page. The Chrome Web Store itself blocks extensions. Your 14 days start with the first successful action. No subscription.
+https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg?hl=en</pre>
+<pre data-label="视频文字说明">Two monitor spec sheets are open several tabs apart. The first shows 65 W. Holding Option / Alt, flicking down and right, and releasing returns to the previous tab, which shows 90 W. The user highlights and copies U2722DE.</pre>
+</details>
+</section>
+
+<section id="x-ja" data-media="intl" lang="ja">
+<h2>X · 日本語</h2>
+<p lang="zh-CN">日文首发 · 12 月 21 日 · 12.2 秒。X 配 4:5 视频。先看周五空着的那栏，再看日历和最后手动点下的「×」。</p>
+<pre data-label="主帖">新年会の出欠を入力中。「金曜の夜、空いてたっけ？」
+
+カレンダーを見て、出欠表に戻る。タブを探さずに行き来できるChrome拡張「飛雷神」を作りました。
+
+14日間無料で試せます。その後は買い切りです。
+https://hiraishin.44san.com/ja/</pre>
+<pre data-label="跟帖">同じウィンドウで、カレンダーを見てから出欠表のタブに移ります。
+
+MacならOption、Windows・LinuxならAltを押しながらマウスを右下にサッと動かし、キーを離すとカレンダーへ。もう一度で出欠表に戻れます。</pre>
+<details><summary lang="zh-CN">竖屏短视频 · 标题和作品描述</summary>
+<pre data-label="短视频标题">金曜の夜、空いてたっけ？ Chromeで出欠表とカレンダーを行き来する方法</pre>
+<pre data-label="短视频描述">金曜は19時からライブ。出欠表に戻って、15日の欄に×をつけます。
+
+さっき見ていたタブにすぐ戻れる、PC版Chromeの拡張機能「飛雷神」を作りました。同じウィンドウなら、タブが離れていても大丈夫です。
+
+Option / Alt キーを押しながらマウスを右下に動かし、キーを離します。動画はサンプル画面を使った操作イメージです。
+
+全機能を14日間無料で試せます。その後は買い切りです。
+https://hiraishin.44san.com/ja/
+
+#Chrome拡張機能 #日程調整</pre>
+</details>
+<details><summary lang="zh-CN">评论回复与视频文字说明</summary>
+<pre data-label="能自动看日程吗">動画の×は手動でつけています。右下の操作で切り替わるのはタブだけです。予定の読み取りや出欠の自動入力はしません。</pre>
+<pre data-label="能固定两个页面吗">切り替え先は、同じウィンドウで直前に見ていたタブです。途中でメールを開くと、戻り先も変わります。出欠表とカレンダーを続けて開くと、またこの2つを行き来できます。</pre>
+<pre data-label="怎么试用">インストール後は、Chrome ウェブストア以外の通常のウェブページでお試しください。初めて操作に成功した時点から14日間、全機能を使えます。その後は買い切りです。
+https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg?hl=ja</pre>
+<pre data-label="视频文字说明">新年会の出欠表で金曜の欄が空いています。Option / Alt キーを押しながらマウスを右下に動かし、キーを離してカレンダーへ。19時からライブの予定があるので、同じ操作で出欠表に戻り、自分で×をクリックします。</pre>
+</details>
+</section>
+
+<section id="reddit" data-media="intl" lang="en">
+<h2>Reddit · English</h2>
+<p lang="zh-CN">英文社区备稿。先确认社区是否接受开发者自荐和试用制扩展，按版规决定能否附链接。用 4:5 视频。</p>
+<pre data-label="标题">I built a Chrome extension that switches back to the last tab I used with a mouse gesture</pre>
+<pre data-label="正文">The two monitor tabs in this clip are five positions apart. I’m checking a single row on both pages, so I want to keep the cursor near the specs.
+
+I built Hiraishin, a mouse gesture wheel for desktop Chrome. Hold Option / Alt and flick down and to the right. When you release the key, Chrome switches to the tab you just used. Repeat to go back.
+
+It follows your most recent switch in that window. Open a third tab and that changes the pair. The sample pages use Dell’s published figures. I’m selecting and copying the model number myself.
+
+The extension needs site access for the gestures. You can limit that access to specific sites. Tab history and usage counts stay on your device.
+
+All features are free to try for 14 days. After that, it’s a one-time purchase.
+
+If you often compare two pages, when do you prefer switching tabs to putting them side by side?</pre>
+<pre data-label="产品链接">https://hiraishin.44san.com/</pre>
+</section>
+
+<section id="xiaohongshu-douyin" data-media="job">
+<h2>小红书 · 抖音</h2>
+<p>两边都用这条 17.4 秒竖片、同一张封面和下方文案。小红书选视频笔记，把作品描述贴进正文。成片有配乐、音效和字幕，无配音。</p>
+<pre data-label="标题">岗位代码背下来了。刚才那张表呢？</pre>
+<pre data-label="作品描述">嘴里还在念 3726，眼睛已经在找刚才那张表了。等找到表，又开始怀疑是不是 3762。
+
+我给电脑 Chrome 做了个轮盘「飛雷神」。按住 Option / Alt 往右下甩，松开键就切回刚才看的标签页。再来一次，回去核对。
+
+#网申 #求职日常 #电脑技巧 #Chrome扩展</pre>
+<pre data-label="置顶评论">代码可以复制，表还得找。所以我把「切回刚才那一页」放在了右下角。它只在同一个 Chrome 窗口最近用过的两页之间切，复制粘贴还是自己来。电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+<details><summary>想用自己的声音？展开看分镜口播</summary>
+<pre data-label="口播稿">填网申也念出声？
+三七二六，三七……
+哎，我刚填的表呢？
+装了飛雷神，按住 Alt，往右下甩。
+松手，回来了。
+二六还是六二？
+再甩回去。
+三七二六，复制。
+甩回来，粘上。
+说实话，你跟着念了几遍？</pre>
+<p>口播示例按 Windows 录，可在 Mac 上念 Option。字幕保留 Option / Alt。成片里的岗位、代码、表单均为虚构示例，轮盘是产品组件。</p>
+</details>
+</section>
+
+<section id="series-all" data-media="series" data-clip="all">
+<h2>总片 · 5 个主要功能</h2>
+<p>五集合成一条，62 秒。先发这条做总览，再按顺序发单集。小红书和抖音共用同一条视频、封面和文案。有配乐、音效和字幕，无配音。</p>
+<pre data-label="标题">Chrome 标签页轮盘的 5 个功能</pre>
+<pre data-label="作品描述">按住 Option / Alt，鼠标往一个方向甩，松开键就执行。
+
+1. 后退、前进、来回切 ↑ ↓ ↘
+按看过的顺序回到之前的标签页，也能在最近两页之间来回切
+
+2. 关闭右侧标签页 ↙
+先显示数量，确认后再关
+
+3. 一次跳过多个标签 ← + 滚轮
+标签栏先高亮目标，松开才跳过去
+
+4. 选中文字，发给 AI ↖
+ChatGPT 和 Claude 都支持
+
+5. 单手画圈，召出轮盘
+不按键盘，鼠标快速画一圈半
+
+飛雷神 Hiraishin，我做的电脑 Chrome 扩展。
+
+#Chrome扩展 #浏览器插件 #效率工具 #电脑技巧</pre>
+<pre data-label="置顶评论">视频里是默认的方向，每个方向放什么动作都可以在设置里换。你最想先用哪一个？电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+</section>
+
+<section id="series-history" data-media="series" data-clip="history">
+<h2>后退、前进、来回切</h2>
+<p>单集里建议第 1 条发，这集是重点。20.9 秒。小红书和抖音共用同一条视频、封面和文案。有配乐、音效和字幕，无配音。</p>
+<pre data-label="标题">Chrome 标签页也能后退、前进了</pre>
+<pre data-label="作品描述">浏览器自带的后退键，退的是当前标签页里的网址。飛雷神退的是你刚才看过的标签页。
+
+按住 Option / Alt，鼠标甩一下，松开键：
+↑ 往上，退回前一个看过的标签页，可以接着再退
+↓ 往下，原路前进
+↘ 往右下，在最近两个标签页之间来回切
+
+走的是你看过的顺序，和标签页排在哪里无关。
+
+飛雷神 Hiraishin，我做的电脑 Chrome 扩展。
+
+#Chrome扩展 #浏览器插件 #效率工具 #电脑技巧</pre>
+<pre data-label="置顶评论">上下按看过的顺序走，左右按标签栏的位置走：往左甩切到左边那个，往右甩切到右边那个。每个窗口各记各的顺序。电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+</section>
+
+<section id="series-close-right" data-media="series" data-clip="close-right">
+<h2>关闭右侧标签页</h2>
+<p>单集里建议第 2 条发。10.9 秒。小红书和抖音共用同一条视频、封面和文案。有配乐、音效和字幕，无配音。</p>
+<pre data-label="标题">右边一排标签页，一次全关掉</pre>
+<pre data-label="作品描述">查完资料，右边多出来一排标签页，不用一个一个点叉。
+
+按住 Option / Alt，鼠标往左下甩 ↙，松开键。先告诉你会关几个，点确认才关。当前页和左边的都会保留。
+
+飛雷神 Hiraishin，我做的电脑 Chrome 扩展。
+
+#Chrome扩展 #浏览器插件 #效率工具 #电脑技巧</pre>
+<pre data-label="置顶评论">固定的标签页不会被关。确认之前右边的标签页如果有增减，这次就不会关，重新甩一次就好。电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+</section>
+
+<section id="series-jump" data-media="series" data-clip="jump">
+<h2>一次跳过多个标签</h2>
+<p>单集里建议第 3 条发。12.2 秒。小红书和抖音共用同一条视频、封面和文案。有配乐、音效和字幕，无配音。</p>
+<pre data-label="标题">切标签页，不用一格一格挪了</pre>
+<pre data-label="作品描述">要去的标签页在左边第 5 个，一次就能到。
+
+按住 Option / Alt，鼠标往左甩 ←，先别松键。滚动滚轮选要跳几个，标签栏会先高亮目标。看准了再松开，直接跳过去。
+
+往右甩 → 也一样。
+
+飛雷神 Hiraishin，我做的电脑 Chrome 扩展。
+
+#Chrome扩展 #浏览器插件 #效率工具 #电脑技巧</pre>
+<pre data-label="置顶评论">滚多了往回滚就行，不想跳了按 Esc 取消。往上甩、往下甩也能配合滚轮，一次后退或前进好几步。电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+</section>
+
+<section id="series-send-ai" data-media="series" data-clip="send-ai">
+<h2>选中文字，发给 AI</h2>
+<p>单集里建议第 4 条发。11.1 秒。小红书和抖音共用同一条视频、封面和文案。有配乐、音效和字幕，无配音。</p>
+<pre data-label="标题">选中文字甩一下，直接发给 AI</pre>
+<pre data-label="作品描述">看到一段想问 AI 的文字，不用复制、切页、再粘贴。
+
+先选中，按住 Option / Alt，鼠标往左上甩 ↖，松开键就发送。默认发给 ChatGPT，也可以在设置里换成 Claude。
+
+飛雷神 Hiraishin，我做的电脑 Chrome 扩展。
+
+#Chrome扩展 #AI工具 #ChatGPT #效率工具</pre>
+<pre data-label="置顶评论">要先在浏览器里登录 ChatGPT 或 Claude。默认发完会停在对话页，视频里开启了「发送后返回来源页」，所以会回到原文。输入框里有没发出去的草稿时，不会覆盖它。电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+</section>
+
+<section id="series-circle" data-media="series" data-clip="circle">
+<h2>单手画圈，召出轮盘</h2>
+<p>单集里建议第 5 条发。10.2 秒。小红书和抖音共用同一条视频、封面和文案。有配乐、音效和字幕，无配音。</p>
+<pre data-label="标题">不按键盘，鼠标画个圈就行</pre>
+<pre data-label="作品描述">另一只手没空的时候，只用鼠标也能打开轮盘。
+
+在网页上快速画一圈半，轮盘就会出现。移到想要的动作上，点一下执行。
+
+这个功能默认开启，不需要可以在设置里关掉。
+
+飛雷神 Hiraishin，我做的电脑 Chrome 扩展。
+
+#Chrome扩展 #浏览器插件 #效率工具 #电脑技巧</pre>
+<pre data-label="置顶评论">没出来的话，画快一点、圆一点：一圈半要在 0.8 秒内画完，圈不用大，也别按鼠标键。电脑端 Chrome 应用商店搜 Hiraishin，全功能免费试用 14 天，之后一次性买断。</pre>
+</section>
+
+<section id="followup">
+<h2>中文 · 跟进选题</h2>
+<p>第一轮评论里真的有人提起时再跟进。以下是后续脚本，需另配对应画面。</p>
+<pre data-label="小红书备选">小组 PPT 做完了，群里来了一句「那几篇资料的原链接也贴一下呗」。
+
+复制到第四条，人开始犯嘀咕。第三条我刚发过没？
+
+如果网页还开着，先别关。它们挨在一起的话，点第一个标签，按住 Shift 点最后一个。松开 Shift，检查一下选中了哪几页。
+
+我做的 Chrome 扩展「飛雷神」里有个动作叫「复制链接」。先在轮盘设置里把它放到右上角。鼠标移回网页，按住 Option / Alt 往右上甩，松开键。回到小组文档，粘贴一次，一页一个网址。
+
+发之前看一眼，别把夹在中间的私人页面也带过去。
+
+电脑 Chrome 应用商店搜 Hiraishin。全功能免费试用 14 天，之后一次性买断。</pre>
+<pre data-label="抖音备选">朋友问「刚才那家，周五还能免费退吗？」
+
+屏幕上八家酒店，八个一模一样的小图标。刚刚还看见了，哪一个啊？
+
+按住 Option / Alt，鼠标往右下甩，松开。回到上一家，把「周四 18 点前免费取消」放大。
+
+「周四。还好看了一眼。」</pre>
+<p>备选酒店片用自制示例页，先演示从 A 切到 B，再切回 A。片中注明电脑 Chrome 扩展「飛雷神」和情景演示。它只切换标签页，不读取或判断退改条款。</p>
+</section>
+
+<section id="x-zh" data-media="zh">
+<h2>X · 中文</h2>
+<p>主帖上传中文视频。第二条回复主帖，让读者留意标签栏的变化。</p>
+<pre data-label="主帖">开了 30 个标签页，我只想在其中两个之间来回切。
+
+我给 Chrome 做了个鼠标轮盘，叫「飛雷神 Hiraishin」。
+
+按住 Option / Alt，鼠标往右下甩 ↘，松开键就回到刚才的标签页。再来一次，又切回来。
+
+全功能免费试用 14 天，之后买断。
+https://hiraishin.44san.com/zh/</pre>
+<pre data-label="跟帖">视频第 12 秒，注意看最上面的标签栏。
+
+按住 Option / Alt 往左甩，先别松键。滚到 −4，左边第 4 个标签页会先亮起来。松开键，直接过去。
+
+如果发现选错了，按 Esc 取消就好。</pre>
+</section>
+
+<section id="jike" data-media="zh">
+<h2>即刻</h2>
+<p>配中文视频，用三个标签页解释默认方向。</p>
+<pre data-label="正文">假设 Chrome 顶上从左到右开着三个标签页。
+
+需求文档 ｜ 代码 ｜ 设计稿
+
+刚从需求文档跳到设计稿，现在想回去看一眼。你会往哪个方向甩鼠标？
+
+我给 Chrome 做了个轮盘，叫「飛雷神 Hiraishin」。按住 Option / Alt，往左甩会去看代码，往上甩才会回到需求文档。松开键就过去了。
+
+左右看位置，上下看访问顺序。
+
+还有个很适合对稿的方向 ↘ 右下。甩一次切回刚才的标签页，再甩一次又切回来。两个标签隔多远都行。
+
+如果只给你留四个方向，你会放哪四个动作？
+
+全功能免费试用 14 天，之后买断。这里有 30 秒演示和安装入口。
+https://hiraishin.44san.com/zh/</pre>
+</section>
+
+<section id="moments" data-media="zh">
+<h2>朋友圈</h2>
+<p>配中文视频，链接可以单独放在评论里。</p>
+<pre data-label="正文">给跟我一样爱开一排标签页的朋友，分享一个我做的 Chrome 小工具「飛雷神」。
+
+一边看文档，一边对着网页改东西。按住 Option / Alt，鼠标往右下甩一下，松开键就能在这两页之间来回切。
+
+视频里演示了几个我常用的动作。全功能免费试用 14 天，之后买断。试完跟我说说，你最想把哪个动作放到轮盘上？</pre>
+<pre data-label="评论">在电脑上打开 https://hiraishin.44san.com/zh/ 就能看演示、装扩展。装好后记得切回普通网页试，Chrome 商店页本身用不了手势。</pre>
+</section>
+
+<section id="v2ex" data-media="zh">
+<h2>V2EX · 分享创造</h2>
+<p>正文已附中文官网和购买条款。官网有完整演示。</p>
+<pre data-label="标题">我把 VS Code 的前进、后退做进了 Chrome 标签页，还加了个鼠标轮盘</pre>
+<pre data-label="正文">写代码时，可以顺着刚才跳转过的位置一路退回去。查资料时我也想这么干。
+
+比如，我在同一个窗口里先看 GitHub issue，切去查 API 文档，又切到一个在线示例。现在想回头对照一下 issue。按浏览器的后退键，走的是示例页自己的浏览历史。可我想退的是刚才切标签页的那两步。
+
+于是做了个 Chrome 扩展，叫「飛雷神 Hiraishin」。
+
+默认按住 Option / Alt，移动鼠标就会在光标下打开轮盘，松开键执行。拿刚才的例子试一下。
+
+↑ 往上甩一次，从示例回到文档。再往上甩一次，从文档回到 issue。往下可以原路前进。每个窗口各记一条轨迹。
+
+↘ 如果只想对照示例和文档，每次都往右下甩就行，在最近用过的两个标签页之间来回切。
+
+← 如果记得目标在左边第 4 个，往左甩后先别松键。滚到轮盘中心显示 −4，标签栏会提前选中目标。松开键直接跳过去，中间三页不用逐个打开。视频第 12 秒能看到这一步。
+
+轮盘可以改成 4、6、8 或 12 个方向，每个方向的动作都能换。比如把「复制为 Markdown 链接」放到右上角，选中多个标签页就能一次复制一组参考链接。只想用键盘的话，也可以单独给动作绑快捷键。
+
+网页轮盘需要网站访问权限，可以在 Chrome 里限制站点。标签切换轨迹和使用次数留在本机。只有主动执行填入或发送时，选中的文字才会交给指定的目标网站。购买、激活和校验会连接授权服务。
+
+全功能免费试用 14 天，从第一次成功执行动作开始计时。之后一次性购买，不自动续费。
+
+30 秒演示和安装入口 https://hiraishin.44san.com/zh/
+购买与退款 https://hiraishin.44san.com/zh/terms
+
+在一堆标签页里来回跳时，你记得更清楚的是「刚才看过哪几页」，还是「它大概在左边第几个」？</pre>
+</section>
+
+
+
+<section id="product-hunt" data-media="en" lang="en">
+<h2>Product Hunt</h2>
+<p lang="zh-CN">产品名用 Hiraishin，链接用英文官网。宣传视频可用英文 YouTube 版。</p>
+<pre data-label="Tagline">Jump between Chrome tabs with a flick of your mouse</pre>
+<pre data-label="Description">Hold Option / Alt, flick toward an action, and release. Hiraishin lets you retrace your steps across Chrome tabs, preview a jump by scrolling, or send selected text to ChatGPT or Claude. Customize the wheel with your favorite actions. Try all features free for 14 days, then pay once.</pre>
+<pre data-label="首条评论">Hi, I built Hiraishin to solve a small problem. When I’m comparing two pages, I know exactly which tab I want to see again. I just have no idea where it is in the tab strip.
+
+Try this after installing it. Switch between two ordinary web pages in the same window. Hold Option / Alt, flick down and right, and release. Do it again and you’re back where you started.
+
+The other gesture I’d love feedback on is the scroll preview at 0:12. You can see where you’ll land before you let go. Does the preview help, or do you already know how far you want to jump?</pre>
+<pre data-label="产品链接">https://hiraishin.44san.com/</pre>
+<pre data-label="视频链接">https://youtu.be/L3TZ_iPZe7s</pre>
+</section>
+
+<section id="replies">
+<h2>评论区答疑</h2>
+<p>按问题分别复制。安装后第一次使用时，先切回普通网页。</p>
+<pre data-label="为什么不直接复制">能复制，我最后也复制了 😂 难的是拿着那串数字，在一排长得一样的标签里找到刚才填了一半的表。往右下甩一下就能切回去。两页得开在同一个 Chrome 窗口里。</pre>
+<pre data-label="能自动填表吗">片里是我自己按复制、粘贴的。飛雷神只帮我切回刚刚用过的网页，不会替我找岗位代码或填表。</pre>
+<pre data-label="怎么切错页了">右下角切回的是同一个 Chrome 窗口里刚用过的标签。比如刚看完报名表又去查了岗位代码，中间要是点开过邮箱，甩回去就可能是邮箱了。先在表格和岗位页之间切一次，再试试看。</pre>
+<pre data-label="安装与上手">Chrome 商店页本身用不了网页手势。装好后，在同一个窗口打开两个普通网页，切一次，再按住 Option / Alt 往右下甩，松开键试试。也可以点工具栏图标打开轮盘。
+
+https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg?hl=zh-CN</pre>
+<pre data-label="收费">第一次成功执行动作才开始算 14 天。试用期间所有功能都能用，不用绑卡，到期不会自动扣款。想继续用再一次性购买。价格和退款说明在这里 https://hiraishin.44san.com/zh/terms</pre>
+<pre data-label="权限与隐私">轮盘需要在网页里响应按键和鼠标手势，所以安装时会申请网站访问权限。可以在 Chrome 扩展详情里限制可用站点。标签切换轨迹和使用统计只存在本机，授权请求不带浏览数据。只有主动执行填入或发送，选中的文字才会交给目标网站。
+
+https://hiraishin.44san.com/zh/privacy</pre>
+<pre data-label="发送给 AI">先登录 ChatGPT 或 Claude。选中网页上的一段文字，右键选「飛雷神」里的发送动作。它会用当前窗口最左边的匹配对话页，没有就新开一个。输入框里已有草稿会先停下。想继续看原文，可以在设置里开启「发送后返回来源页」。</pre>
+<pre data-label="画圈没反应">不用按键，也别按鼠标按钮。在普通网页空白处快速画一圈半，尽量在 0.8 秒内画完。轮盘出现后点击执行。如果你在网页里嵌入的演示框内操作，先把光标移到框外再试。</pre>
+<pre data-label="收集反馈">你最想把哪个操作放进轮盘？欢迎说说你当时在做什么、现在得点哪几下。可以直接回帖，也可以写在这里 https://koe.44san.com/hiraishin?lang=zh</pre>
+</section>
+</main>
+<aside>
+  <div id="assets">
+    <div class="caption">配套素材</div>
+    <figure id="intl" hidden>
+      <div class="ratios" role="group" aria-label="选择视频画幅">
+        <button data-ratio="4x5" type="button">X · 4:5</button>
+        <button data-ratio="9x16" type="button">Shorts · 9:16</button>
+      </div>
+      <video playsinline controls preload="none"></video>
+      <figcaption><a id="clip" download>下载视频</a>　·　<a id="poster" download>下载封面</a></figcaption>
+      <p id="format"></p>
+    </figure>
+    <figure id="movie">
+      <video controls playsinline preload="metadata" aria-label="30 秒产品演示"></video>
+      <figcaption><a id="mp4" download></a> · 30 秒 · 1920 × 1080</figcaption>
+      <div class="gallery">
+        <a id="wheel" download><img alt="网页轮盘截图">下载轮盘截图</a>
+        <a id="settings" download><img alt="设置页截图">下载设置截图</a>
+      </div>
+    </figure>
+    <figure id="job" hidden>
+      <video controls playsinline preload="none" src="cn/job.mp4" poster="cn/job-cover.png" aria-label="岗位代码记住了，报名表呢？"></video>
+      <figcaption><a href="cn/job.mp4" download>下载竖屏视频</a>　·　<a href="cn/job-cover.png" download>下载封面</a>　·　1080 × 1920</figcaption>
+    </figure>
+    <figure id="series" hidden>
+      <video controls playsinline preload="none"></video>
+      <figcaption><a id="episode" download>下载竖屏视频</a>　·　<a id="episode-cover" download>下载封面</a>　·　1080 × 1920</figcaption>
+    </figure>
+  </div>
+  <div class="ref">
+    <div class="caption">发帖提示</div>
+    <p id="tip"></p>
+    <p><a id="research">调研与选题依据</a>　<a id="dy-policy" href="https://trust.douyin.com/article/7151778480801102">抖音标识规范</a></p>
+    <p>试用从首次成功执行动作开始。具体金额以结账页核对结果为准，稿件未写价格。</p>
+    <p><a href="https://hiraishin.44san.com/zh/terms">购买与退款</a>　<a href="https://hiraishin.44san.com/zh/privacy">隐私说明</a>　<a href="https://koe.44san.com/hiraishin?lang=zh">反馈入口</a></p>
+  </div>
+</aside>
+</div>
+<script>
+const find = selector => document.querySelector(selector);
+const sections = [...document.querySelectorAll('main section')];
+const other = document.createElement('details');
+other.innerHTML='<summary>其他渠道与备选</summary>';
+const series = document.createElement('details');
+series.open = true;
+series.innerHTML='<summary>功能系列短片</summary>';
+for (const section of sections) {
+  const link = document.createElement('a');
+  link.href = '#' + section.id;
+  link.textContent = section.querySelector('h2').textContent;
+  if (['x-en','x-ja','reddit','xiaohongshu-douyin','replies'].includes(section.id)) find('nav').append(link);
+  else if (section.dataset.clip) series.append(link);
+  else other.append(link);
+  for (const block of section.querySelectorAll('pre')) {
+    const article = document.createElement('article');
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.textContent = block.dataset.label;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '复制' + block.dataset.label;
+    button.setAttribute('aria-live','polite');
+    let timer;
+    button.onclick = async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(block.textContent);
+        button.textContent = '已复制';
+        button.className = 'done';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(block);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = '已选中，请手动复制';
+      }
+      timer = setTimeout(() => {
+        button.className = '';
+        button.textContent = '复制' + block.dataset.label;
+      }, 2300);
+    };
+    bar.append(button);
+    block.before(article);
+    article.append(bar, block);
+  }
+}
+if (series.querySelector('a')) find('nav').append(series);
+if (other.querySelector('a')) find('nav').append(other);
+function selectClip(locale, ratio) {
+  const player = find('#intl video');
+  const source = 'intl/' + locale + '-' + ratio;
+  const language = locale === 'en' ? '英文' : '日文';
+  const wide = ratio === '4x5';
+  player.pause();
+  player.style.aspectRatio = wide ? '4/5' : '9/16';
+  player.setAttribute('aria-label', locale === 'en' ? 'Which one had 90W?' : '金曜の夜、空いてたっけ？');
+  player.lang = locale;
+  player.poster = source + '.png';
+  player.src = source + '.mp4';
+  find('#clip').href = player.src;
+  find('#poster').href = player.poster;
+  find('#clip').textContent = '下载' + language + '视频';
+  find('#format').textContent = (wide ? '1080 × 1350' : '1080 × 1920') + ' · ' + (locale === 'en' ? '10.4 秒' : '12.2 秒') + ' · MP4';
+  for (const button of document.querySelectorAll('[data-ratio]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.ratio === ratio));
+    button.onclick = () => selectClip(locale, button.dataset.ratio);
+  }
+}
+function show() {
+  const hash = ['#xiaohongshu', '#douyin'].includes(location.hash) ? '#xiaohongshu-douyin' : location.hash;
+  const current = sections.find(section => '#' + section.id === hash) || sections[0];
+  for (const section of sections) section.hidden = section !== current;
+  for (const link of document.querySelectorAll('nav a')) {
+    if (link.hash === '#' + current.id) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  const media = current.dataset.media;
+  const lang = {zh:'中文',ja:'日文',en:'英文'}[media];
+  if(other.querySelector('[aria-current]')) other.open=true;
+  const video = find('#movie video');
+  for (const player of document.querySelectorAll('video')) player.pause();
+  find('#assets').hidden = !media;
+  find('#movie').hidden = !lang;
+  const intl = media === 'intl';
+  const job = find('#job');
+  if (job) job.hidden = media !== 'job';
+  const clip = current.dataset.clip;
+  find('#series').hidden = !clip;
+  if (clip) {
+    const player = find('#series video');
+    player.setAttribute('aria-label', current.querySelector('h2').textContent);
+    player.poster = find('#episode-cover').href = 'series/' + clip + '-cover.png';
+    player.src = find('#episode').href = 'series/' + clip + '.mp4';
+  }
+  find('#intl').hidden = !intl;
+  if (intl) selectClip(current.lang,'4x5');
+  const locale = current.lang || 'zh';
+  const base = 'https://hiraishin.44san.com/' + (locale === 'en' ? '' : locale + '/');
+  const [home,store] = document.querySelectorAll('header .links a');
+  home.href = base;
+  store.href = 'https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg?hl=' + (locale === 'zh' ? 'zh-CN' : locale);
+  find('#research').href = (locale === 'zh' ? 'cn' : 'intl') + '/research.md';
+  find('#dy-policy').hidden = media !== 'job' && !clip;
+  const [terms,privacy,feedback] = document.querySelectorAll('aside .ref p:last-child a');
+  terms.href = base + 'terms';
+  privacy.href = base + 'privacy';
+  feedback.href = 'https://koe.44san.com/hiraishin?lang=' + locale;
+  find('#tip').textContent = intl
+    ? (locale === 'en' ? '动画中使用真实型号和自制规格页。轮盘只切换标签，型号由用户手动复制。' : '动画使用虚构的日程与出欠表。轮盘只切换标签，最后的「×」由用户亲自点击。')
+    : clip ? '片中网页为示意，轮盘是产品组件。发布时按平台提示如实声明 AI 生成内容和创作方式。'
+    : lang ? '默认右下切回上一标签。除非先更改设置，右上角是复制标签页。' : '片中岗位和表单为情景演示。发布时按平台提示如实声明 AI 生成内容和创作方式。';
+  if (lang) {
+    const path = '../../site/media/promo-' + media;
+    video.poster = path + '.jpg';
+    video.src = path + '.mp4';
+    find('#mp4').href = video.src;
+    find('#mp4').textContent = '下载' + lang + '视频';
+    for (const key of ['wheel','settings']) {
+      const link = find('#' + key);
+      link.href = key + '-' + media + '.png';
+      link.querySelector('img').src = link.href;
+    }
+  }
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
