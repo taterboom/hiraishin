@@ -1,6 +1,8 @@
 # Chrome 网上应用店上架资料 · 1.2.0
 
-状态：1.1.0 已上架（2026-11-11 过审，商店页显示 1.1.0）。1.2.0 待提交：长描述三语各在开头一段后加一段「画圈召出」（下方已改），短描述与截图不变；宣传视频栏填 https://youtu.be/L3TZ_iPZe7s：https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg
+[Chrome 网上应用店](https://chromewebstore.google.com/detail/hiraishin/egdidoghedcooilhfnoppbkdjdjnhmcg?hl=zh-CN) 已上架 **1.2.0**（商店显示更新于 2026-11-15）。2026-12-20 核对中、日、英公开页，三语长描述均已包含「画圈召出」。公开页未查到[英文宣传片](https://youtu.be/L3TZ_iPZe7s)的嵌入信息，后台字段尚未核实。
+
+对外发帖可打开[多渠道发布素材](launch/index.html)，按平台复制文案、下载对应语言的视频或中文竖图。
 
 > **收费口径（2026-09-30 已统一）**：14 天全功能试用，从首次成功动作开始计时；之后一次性购买，非订阅；实际售价需与正式付款页核对，当前文案不写金额。唯一的开发者服务器是授权服务，不含浏览数据。网站首页三语 FAQ、`llms.txt`、README 与隐私页保持同一说法；JSON-LD 的 `offers` 暂时删除，定价后再补。
 
