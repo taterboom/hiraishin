@@ -7,9 +7,8 @@ import { clamp, ease, prog, track } from './anim';
 import type { Copy } from './copy';
 import { BEAT, BEATS } from './timeline';
 import type { Show } from './show';
+import type { Layout } from './layout';
 
-export const W = 1920;
-export const H = 1080;
 /** Set per locale on the film's root (Promo.tsx), so Japanese text gets Japanese glyphs. */
 export const FONT = 'var(--font)';
 export const B = { bg: '#141a16', ink: '#eef2ec', muted: '#9aa49c', amber: '#f2cf73', sage: '#a6be97' };
@@ -42,7 +41,7 @@ export function Title({ t, copy }: { t: number; copy: Copy }) {
       <div style={{ marginTop: 44, font: `700 104px/1 ${FONT}`, color: B.ink, letterSpacing: -2, opacity: prog(t, a + 0.2, a + 0.38), transform: `translateY(${(1 - ease.out(prog(t, a + 0.2, a + 0.5))) * 24}px)` }}>
         Hiraishin
       </div>
-      <div style={{ marginTop: 30, display: 'flex', gap: 22, font: `500 46px/1.2 ${FONT}`, color: B.amber }}>
+      <div style={{ marginTop: 30, padding: '0 60px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 22, font: `500 46px/1.2 ${FONT}`, color: B.amber }}>
         {copy.tagline.map((word, i) => {
           const at = a + BEAT * (2 + i);
           return <span key={word} style={{ opacity: prog(t, at - 0.04, at + 0.1), transform: `translateY(${(1 - ease.outOver(prog(t, at - 0.04, at + 0.22))) * 18}px)` }}>{word}</span>;
@@ -52,7 +51,7 @@ export function Title({ t, copy }: { t: number; copy: Copy }) {
   );
 }
 
-export function Sectors({ t }: { t: number }) {
+export function Sectors({ t, layout }: { t: number; layout: Layout }) {
   const [a, b] = BEATS.sectors;
   if (t < a - 0.1 || t > b + 0.1) return null;
   const k = Math.min(3, Math.max(0, Math.floor((t - a) / BEAT)));
@@ -62,7 +61,7 @@ export function Sectors({ t }: { t: number }) {
   const vis = Math.min(prog(t, a - 0.1, a + 0.08), 1 - prog(t, b - 0.1, b + 0.1));
   const active = [1, 2, 3, 4][k];
   return (
-    <div style={{ position: 'absolute', left: W / 2, top: 440, width: 0, height: 0, opacity: vis, transform: `scale(${1.55 * pop * (0.9 + vis * 0.1)})` }}>
+    <div style={{ position: 'absolute', left: layout.sectors.x, top: layout.sectors.y, width: 0, height: 0, opacity: vis, transform: `scale(${layout.sectors.scale * pop * (0.9 + vis * 0.1)})` }}>
       <Wheel slots={slots} activeIndex={active} position={{ left: 0, top: 0 }} hint={tr('overlay.hint.release')} rightCount={8} showHint unavailable={() => ''} />
       <div style={{ position: 'absolute', left: -60, top: 205, width: 120, textAlign: 'center', font: `700 28px/1 ${FONT}`, color: B.amber }}>{slots.length}</div>
     </div>
@@ -109,26 +108,28 @@ export function End({ t, copy }: { t: number; copy: Copy }) {
   );
 }
 
-export function Caption({ show, copy }: { show: Show; copy: Copy }) {
+export function Caption({ show, copy, layout }: { show: Show; copy: Copy; layout: Layout }) {
+  const c = layout.caption;
   if (!show.caption) return null;
   const value = copy[show.caption.id];
   const [main, sub] = Array.isArray(value) ? value : [value, ''];
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 892, textAlign: 'center', opacity: show.caption.opacity, transform: `translateY(${show.caption.rise}px)` }}>
-      <div style={{ font: `650 54px/1.15 ${FONT}`, color: B.ink, letterSpacing: -0.5 }}>{main}</div>
-      {sub && <div style={{ marginTop: 14, font: `450 30px/1.2 ${FONT}`, color: B.muted }}>{sub}</div>}
+    <div style={{ position: 'absolute', left: (layout.w - c.width) / 2, width: c.width, top: c.top, textAlign: 'center', textWrap: 'balance', wordBreak: 'auto-phrase' as never, opacity: show.caption.opacity, transform: `translateY(${show.caption.rise}px)` }}>
+      <div style={{ font: `650 ${c.main}px/1.15 ${FONT}`, color: B.ink, letterSpacing: -0.5 }}>{main}</div>
+      {sub && <div style={{ marginTop: 14, font: `450 ${c.sub}px/1.2 ${FONT}`, color: B.muted }}>{sub}</div>}
     </div>
   );
 }
 
-export function Keycap({ show, copy }: { show: Show; copy: Copy }) {
+export function Keycap({ show, copy, layout }: { show: Show; copy: Copy; layout: Layout }) {
+  const kc = layout.keycap;
   const t = show.t;
   const vis = Math.min(prog(t, BEATS.previous[0], BEATS.previous[0] + 0.2), 1 - prog(t, BEATS.points[0] - 0.15, BEATS.points[0]))
     * (1 - Math.min(prog(t, BEATS.sectors[0] - 0.1, BEATS.sectors[0] + 0.05), 1 - prog(t, BEATS.sectors[1] - 0.05, BEATS.sectors[1] + 0.1)));
   if (vis <= 0) return null;
   const down = show.altDown;
   return (
-    <div style={{ position: 'absolute', left: 92, top: 902, width: 132, height: 104, opacity: vis }}>
+    <div style={{ position: 'absolute', left: kc.left, top: kc.top, width: 132, height: 104, opacity: vis, transform: `scale(${kc.scale})`, transformOrigin: '0 0' }}>
       <div style={{ position: 'absolute', inset: '8px 0 0 0', borderRadius: 16, background: down ? '#8a6f3f' : '#2a322d' }} />
       <div style={{
         position: 'absolute', left: 0, right: 0, top: down ? 6 : 0, height: 96, borderRadius: 16, boxSizing: 'border-box', padding: '12px 16px',
