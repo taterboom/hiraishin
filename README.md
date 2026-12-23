@@ -22,7 +22,7 @@ Manifest V3 · 后台与内容脚本为无框架 ES 模块 · 面板与设置页
 | --- | --- |
 | **后退、前进、来回切** ↑ ↓ ↘<br>![往上甩后退，往下甩前进，往右下甩在最近两页之间来回切](site/media/history-zh.gif) | **关闭右侧标签页** ↙<br>![往左下甩，先显示数量，确认后关闭](site/media/close-right-zh.gif) |
 | **一次跳过多个标签** ← + 滚轮<br>![往左甩并滚动滚轮，先高亮目标，松开才跳](site/media/jump-zh.gif) | **选中文字，发给 AI** ↖<br>![选中文字，往左上甩，松开发送到 ChatGPT](site/media/send-ai-zh.gif) |
-| **单手画圈，召出轮盘**<br>![画一圈半召出轮盘，点击执行](site/media/circle-zh.gif) | [30 秒看完整演示](https://hiraishin.44san.com/zh/) |
+| **单手画圈，召出轮盘**<br>![画一圈半召出轮盘，点击执行](site/media/circle-zh.gif) | [62 秒看完整演示](https://hiraishin.44san.com/zh/) |
 
 ## 安装
 
